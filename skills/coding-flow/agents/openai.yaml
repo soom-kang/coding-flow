@@ -1,0 +1,6 @@
+interface:
+  display_name: "Coding Flow"
+  short_description: "Astra-led Orca coding with task routing and independent review"
+  default_prompt: "Use $coding-flow in the selected Orca project for this coding task."
+policy:
+  allow_implicit_invocation: false
