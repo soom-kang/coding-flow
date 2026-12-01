@@ -8,13 +8,13 @@ Give one coding request to an Astra coordinator in Orca. Astra owns the Run, spl
 
 ## Install and start
 
-1. With Git and Node.js 22.20.0 or later, install the tagged skill for Codex and Claude Code. Run this once for all projects:
+1. With Git and Node.js 22.20.0 or later, run this command to install Coding Flow beta.2 globally for Codex and Claude Code, or to upgrade an existing global installation.
 
    ```sh
-   npx skills@1.7.2 add https://github.com/soom-kang/coding-flow/tree/v0.1.0-beta.1 --global --skill coding-flow --agent codex claude-code --copy
+   npx skills@1.7.2 add https://github.com/soom-kang/coding-flow/tree/v0.1.0-beta.2 --global --skill coding-flow --agent codex claude-code --copy
    ```
 
-   For a project-only install, run the command in the project directory and omit `--global`. The [release downloads](https://github.com/soom-kang/coding-flow/releases/tag/v0.1.0-beta.1) also include a ZIP. For a manual global install, extract its inner `coding-flow/` directory into `~/.agents/skills/` and make the same skill available under `~/.claude/skills/`.
+   For a project-only install, run the command in the project directory and omit `--global`. The [release downloads](https://github.com/soom-kang/coding-flow/releases/tag/v0.1.0-beta.2) also include a ZIP. For a manual global install, extract its inner `coding-flow/` directory into `~/.agents/skills/` and make the same skill available under `~/.claude/skills/`.
 
 2. Open your target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. You need Orca's orchestration skill and CLI, plus provider access to the models and efforts below. Installation does not configure provider accounts or change your approval settings.
 
@@ -44,7 +44,7 @@ A small, reversible change with a known fix and a clear check can go to one Sol 
 
 Each Task has one active implementer. Independent writes can run in parallel in separate Orca worktrees with matching inputs and disjoint write scopes. Dependencies, overlapping changes and shared-folder writes run in order.
 
-To resume, return to the original coordinator with the Run ID. An unknown launch response requires checking the existing Dispatch before starting again. A failed Task can be retried automatically once after the cause changes and the prior writer is confirmed unable to continue. If a required provider is unavailable, the coordinator records the blocker. Pushes and deployments require the user's explicit approval for the destination.
+To resume, return to the original coordinator with the Run ID. An unknown launch response requires checking the existing Dispatch before starting again. Once the failure cause is resolved and worker exit is confirmed, Astra checks the existing output and reserves at most one automatic retry on the same Task. If Orca returned the Task to `ready`, Astra starts a new Dispatch on it. An eligible `failed` or `blocked` Task uses `--retry-of`. If a required provider is unavailable, the coordinator records the blocker. Pushes and deployments require the user's explicit approval for the destination.
 
 If you used an earlier `codex-flow` or `roleflow`, keep its original entry and role files for unfinished Runs. The beta package supplies the current workflow. [Scheduling details](skills/coding-flow/references/scheduling.md) · [Review and recovery](skills/coding-flow/references/review-recovery.md)
 

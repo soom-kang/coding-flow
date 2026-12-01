@@ -8,13 +8,13 @@ Orca에서 Astra에게 코딩 작업을 맡기면 하나의 Run 안에서 작업
 
 ## 설치하고 첫 작업 실행하기
 
-1. Git과 Node.js 22.20.0 이상이 설치된 환경에서 아래 명령을 실행합니다. Codex와 Claude Code에서 쓸 스킬을 모든 프로젝트에 설치합니다.
+1. Git과 Node.js 22.20.0 이상이 설치된 환경에서 아래 명령을 실행하면 Codex와 Claude Code에 Coding Flow beta.2를 전역 설치합니다. 이전 베타를 전역 설치한 경우에도 같은 명령으로 업데이트합니다.
 
    ```sh
-   npx skills@1.7.2 add https://github.com/soom-kang/coding-flow/tree/v0.1.0-beta.1 --global --skill coding-flow --agent codex claude-code --copy
+   npx skills@1.7.2 add https://github.com/soom-kang/coding-flow/tree/v0.1.0-beta.2 --global --skill coding-flow --agent codex claude-code --copy
    ```
 
-   한 프로젝트에서만 쓰려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 수동으로 설치하려면 [릴리즈의 ZIP](https://github.com/soom-kang/coding-flow/releases/tag/v0.1.0-beta.1)을 풀고 안쪽의 `coding-flow/`를 `~/.agents/skills/`에 복사합니다. Claude Code에서도 같은 스킬을 읽을 수 있도록 `~/.claude/skills/`에 연결하거나 복사합니다.
+   한 프로젝트에서만 쓰려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 수동으로 설치하려면 [릴리즈의 ZIP](https://github.com/soom-kang/coding-flow/releases/tag/v0.1.0-beta.2)을 풀고 안쪽의 `coding-flow/`를 `~/.agents/skills/`에 복사합니다. Claude Code에서도 같은 스킬을 읽을 수 있도록 `~/.claude/skills/`에 연결하거나 복사합니다.
 
 2. Orca에서 작업할 프로젝트를 열고 **Codex Astra 6.2** 채팅의 추론 강도를 **`xhigh`**로 설정합니다. Orca의 orchestration 스킬과 CLI, 아래 표의 모델과 추론 강도를 사용할 수 있는 계정이 필요합니다. 계정과 승인 설정은 사용 중인 환경을 따릅니다.
 
@@ -44,7 +44,7 @@ Orca에서 Astra에게 코딩 작업을 맡기면 하나의 Run 안에서 작업
 
 Task마다 한 번에 한 명만 코드를 수정합니다. 입력 상태가 같고 수정 범위가 겹치지 않는 작업은 별도 Orca worktree에서 병렬로 진행합니다. 서로 의존하거나 같은 코드를 수정하는 작업, 하나의 폴더를 공유하는 쓰기 작업은 순서대로 진행합니다.
 
-중단한 작업은 원래 Coordinator 채팅에 Run ID를 전달해 재개합니다. 실행 요청에 대한 응답이 유실되면 기존 Dispatch 상태부터 확인합니다. 실패 원인이 해소되고 이전 구현자가 더 이상 쓸 수 없다고 확인한 경우에만 같은 Task에서 한 번 자동 재시도합니다. 필수 모델을 사용할 수 없으면 막힌 단계를 기록합니다. Push와 배포는 대상을 명시해 사용자의 승인을 받습니다.
+중단한 작업은 원래 Coordinator 채팅에 Run ID를 전달해 재개합니다. 실행 요청에 대한 응답이 유실되면 기존 Dispatch 상태부터 확인합니다. 실패 원인이 해소되고 Worker 종료가 확인되면 Astra는 남은 결과물을 확인한 뒤 같은 Task에서 최대 한 번 자동 재시도합니다. Orca가 Task를 `ready`로 돌려놓으면 새 Dispatch를 시작하고, 재시도 가능한 `failed` 또는 `blocked` Task에는 `--retry-of`를 사용합니다. 필수 모델을 사용할 수 없으면 막힌 단계를 기록합니다. Push와 배포는 대상을 명시해 사용자의 승인을 받습니다.
 
 이전 `codex-flow` 또는 `roleflow` Run이 진행 중이라면 당시의 스킬 진입점과 역할 파일을 보관하세요. 이번 패키지에는 현재 워크플로우가 들어 있습니다. [Task 배정](skills/coding-flow/references/scheduling.md) · [리뷰와 복구](skills/coding-flow/references/review-recovery.md)
 

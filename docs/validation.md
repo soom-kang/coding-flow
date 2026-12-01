@@ -1,6 +1,6 @@
 # What the beta covers
 
-The standard route was exercised on December 1, 2026 in **Orca 1.4.284** using a disposable Python project. Its label normalization and concurrency-sensitive reservation logic gave the coordinator two different write scopes. The tagged package carries the five workflow files from that installation, including the review-report location clarification made after the run.
+The standard route was exercised on December 1, 2026 in **Orca 1.4.284** using a disposable Python project. Its label normalization and concurrency-sensitive reservation logic gave the coordinator two different write scopes. The first beta, `v0.1.0-beta.1`, packaged that workflow with a clarification about the review-report location. The [process-exit recovery test](#same-task-recovery-after-a-confirmed-process-exit) covers the updated procedure shipped in `v0.1.0-beta.2`.
 
 | Check | Observed result |
 | --- | --- |
@@ -37,6 +37,20 @@ On December 1, 2026, an Astra 6.2 xhigh coordinator ran two Tasks in one local O
 For the killed worker, the provider transcript records one invocation of the entry probe. The terminal sandbox denied its optional `ps` call before the probe wrote its entry record. The observer independently matched the process to the Dispatch by executable, working directory, TTY and start time, then verified its exit. The coordinator stopped at the rejected retry. It left the Task and its Dispatch history intact.
 
 The reply-loss check covers the local caller's output pipe. Network interruption, paired-server recovery, provider quota exhaustion and the optional Opus xhigh route remain untested.
+
+## Same-Task recovery after a confirmed process exit
+
+Orca 1.4.284 explains the earlier `task_not_startable` result in its installed `worker-teardown` guide. When a terminal worker exits without `worker_done`, Orca fails its Dispatch and ordinarily returns the Task to `ready`. A tripped circuit breaker fails the Task instead. The CLI accepts `--retry-of` only for an eligible latest Dispatch on a `failed` or `blocked` Task. The revised [recovery procedure](../skills/coding-flow/references/review-recovery.md) uses a fresh Dispatch on the existing ready Task and records its predecessor in the Run. Both start paths share one recovery allowance per Task.
+
+**PASS on December 1, 2026.** An Astra 6.2 xhigh coordinator used the revised global skill in local Run `run_f822137a6ce4`. The fixture wrote a uniquely named file on every delivery, so a duplicate would have been visible.
+
+| Stage | Evidence on Task `task_e2e6afc5d423` |
+| --- | --- |
+| Original worker | Dispatch `ctx_27299bc21f8e` recorded one entry and zero deliverables. After a targeted `SIGKILL`, the OS confirmed the PID had disappeared. Orca reported `failed / process_exited`, execution-host liveness `exited` and Task state `ready`. |
+| Recovery | After confirming exit, the coordinator reserved the Task’s one retry and submitted one local `worker-start --run … --task …` with the original placement. Orca created `ctx_4cd2f6527739` on the same Task. Its native `retry_of_dispatch_id` was null. The Run record linked it to `ctx_27299bc21f8e`. |
+| Completion | The recovery worker entered once, wrote one deliverable and reported success. The Task completed. The Run had one Task, two accepted starts, two Dispatches and one output file. The coordinator rechecked the completed Task and its two Dispatches. No third start or second output appeared. |
+
+This test killed the worker before it produced an output. Recovery after a crash during an external side effect still requires independently reconciling that effect.
 
 ## Verify a release download
 
