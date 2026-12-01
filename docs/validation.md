@@ -23,7 +23,20 @@ On December 1, 2026, an Astra xhigh coordinator ran four fixture Tasks on local 
 
 The evidence combines Orca's Task, Dispatch and worker completion records with start and exit records for each invocation, append-only output counts, and the Git diffs in both children. The fixture counted every start and allowed further attempts. The one-retry limit was observed in the coordinator's scheduling decisions.
 
-These were controlled prerequisite failures reported by running workers. Process crashes, ambiguous launch receipts, paired-server recovery, provider quota exhaustion and the optional Opus xhigh route remain outside the live checks. An Orca installation must support the requested models and efforts to execute the corresponding roles.
+Both retry cases above began with a worker reporting its own failure.
+
+## Worker process exit and lost launch replies
+
+On December 1, 2026, an Astra 6.2 xhigh coordinator ran two Tasks in one local Orca 1.4.284 Run (`run_cf0d15eb0a01`) against a disposable clone at `d5d499a`. Both original workers ran Sol 6.2 medium.
+
+| Fault injected | What Orca and the coordinator did | Result |
+| --- | --- | --- |
+| Lost launch reply | The caller closed the read end of the CLI output pipe before submitting one real `worker-start`. It received **0 bytes**. The coordinator matched the Task and original Dispatch to a `completed` request using `request-show`, confirmed the worker was `live`, and replied to that worker's pending question. | **PASS.** One Dispatch, zero retry requests, one recorded output. The original worker completed the Task. |
+| Worker process killed | A turn-finished notification arrived while the dedicated terminal worker was still alive. The coordinator kept its write scope reserved. After `SIGKILL`, the OS confirmed the worker PID was gone and Orca recorded `failed / process_exited` without a worker completion report. With zero writers remaining, the coordinator submitted one `--retry-of` request on the same Task. | **Exit detection and duplicate prevention passed. Linked retry failed.** The Task was `ready`. Orca returned `task_not_startable`, which requires a `failed` or `blocked` Task for this operation. The crash Task had one original Dispatch, zero retry Dispatches and zero outputs. |
+
+For the killed worker, the provider transcript records one invocation of the entry probe. The terminal sandbox denied its optional `ps` call before the probe wrote its entry record. The observer independently matched the process to the Dispatch by executable, working directory, TTY and start time, then verified its exit. The coordinator stopped at the rejected retry. It left the Task and its Dispatch history intact.
+
+The reply-loss check covers the local caller's output pipe. Network interruption, paired-server recovery, provider quota exhaustion and the optional Opus xhigh route remain untested.
 
 ## Verify a release download
 
