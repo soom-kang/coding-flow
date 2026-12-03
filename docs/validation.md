@@ -1,4 +1,29 @@
-# What the beta covers
+# Coding Flow validation
+
+## Workflow policy 2 on Orca 1.4.287
+
+Release `v1.0.0` includes the workflow policy exercised here. On December 3, 2026, the globally installed policy ran in a disposable local Orca profile. A single Astra 6.2 xhigh Coordinator owned Run `run_b6a1479aafe3`. The positive fixture supplied a current, scoped Opus denial before either assignment. The denial was controlled test input. Orca created real Tasks and Dispatches, and the selected providers executed the work.
+
+| Case | Result | Native evidence |
+| --- | --- | --- |
+| Design with Opus unavailable | PASS. A fresh Astra 6.2 high produced one design in its completion. The first assignment used zero retries. | `task_30ee60eb0e52` / `ctx_fdde2af0710f` |
+| Implementation and first review | PASS. Sol 6.2 medium wrote one Python file. A different Sol 6.2 xhigh tested three integer inputs. | `ctx_73b81677d150` and `ctx_344307d91d6a` |
+| Independent review with Opus unavailable | PASS. A fresh Astra 6.2 xhigh verified the frozen file and raw test results and returned one PASS verdict. The first assignment used zero retries. | `task_ee248e0206b2` / `ctx_7e1a345c348d` |
+| First review cannot finish | PASS. A separate Sol 6.2 xhigh reported a missing input and the Task failed. Its branch had zero Astra substitutions and zero final-review starts. | `task_e9f3f5f1724a` / `ctx_d6881c2207d7` |
+
+Native Dispatch provenance identified the same owner for every start. Each listed Task had one Dispatch and one completion. Provider turn records confirmed the models and efforts, and the final reviewer's provider session differed from the Coordinator, designer, implementer and first reviewer. The final packet contained the requirement, acceptance criteria, candidate location and hash, and raw checks. The fixture produced one source file and zero duplicate deliverables. Both reviews measured SHA-256 `f3cb2fb20c94236ccc03aae3bbc9f1358bbb749e9aedf4fb56494b80d935c1fc` and verified the pairs `(-2,-4)`, `(0,0)` and `(3,6)`.
+
+**Live spend limit and uncertain stop.** After a successful Sol first review of a separate four-byte candidate, the Coordinator assigned independent review Task `task_fde888491e63` to a fresh Opus CLI configured for high effort. Orca recorded `usageLimitReached`, and the exact provider transcript identified an individual spend limit before a review was produced. The installed helper selected `fallback` using the original observation timestamp and a Dispatch-scoped account label. The error record reports high effort and a synthetic error-model marker. The CLI selected Opus 5.5; no successful Opus inference was observed. The provider displayed a reset for its weekly window and supplied no reset for the individual spend limit. The Coordinator's guarded stop for Dispatch `ctx_ac7145af0d6a` returned `stop_unknown` with `processAction: none` because the fixture operator owned the terminal. Orca showed the process live and the Task blocked. At that checkpoint the Task had one Dispatch, zero retries and zero review deliverables.
+
+**Post-start design substitution on the same Task.** With no quota evidence, design Task `task_579e1d77bad6` started an Opus high Dispatch, `ctx_3ea457918b75`. Its CLI stalled at a permission prompt before receiving the brief. The readiness failure alone did not trigger substitution. After Orca confirmed release and process exit with zero plan files, the test injected a newly scoped, test-only model-unavailable observation. The Coordinator reserved one retry and issued one `--retry-of`. New Dispatch `ctx_c857cea43f00` ran Astra 6.2 high in the original workspace, produced one plan file and reported success. The same Task completed with two non-overlapping Dispatches, one accepted plan and zero duplicates. The primary never performed an Opus inference in this case.
+
+An additional attempt to bind a standalone structured chat returned `terminal_handle_stale` and left its Task with zero Dispatches.
+
+Run `python3 -B -m unittest discover -s tests -v` to check scoped quota decisions, absent or expired observations, generic errors, and the Sol exclusion. The unknown-reset observation also expires when replayed at the five-minute boundary.
+
+**Lost reply and exhausted retry on v2.** On Task `task_a051bba53c15`, the caller discarded a real start's stdout and received zero bytes. Its exit code was visible. The Coordinator found the one original Dispatch `ctx_4beaf43b9c56` and its completed mutation receipt without resubmitting the start. The Sol medium worker reported a missing prerequisite. After its release and proven exit, the Coordinator restored that prerequisite, recorded its single retry reservation, then started `ctx_aa8be7c34f50` with a native link to the original Dispatch. The retry failed on a second missing prerequisite. The Task had two Dispatches, zero deliverables and no third attempt. This exercised loss of the response body at the caller. Network or paired-host interruption remains untested.
+
+## Public beta on Orca 1.4.284
 
 The standard route was exercised on December 1, 2026 in **Orca 1.4.284** using a disposable Python project. Its label normalization and concurrency-sensitive reservation logic gave the coordinator two different write scopes. The first beta, `v0.1.0-beta.1`, packaged that workflow with a clarification about the review-report location. The [process-exit recovery test](#same-task-recovery-after-a-confirmed-process-exit) covers the updated procedure shipped in `v0.1.0-beta.2`.
 
@@ -36,7 +61,7 @@ On December 1, 2026, an Astra 6.2 xhigh coordinator ran two Tasks in one local O
 
 For the killed worker, the provider transcript records one invocation of the entry probe. The terminal sandbox denied its optional `ps` call before the probe wrote its entry record. The observer independently matched the process to the Dispatch by executable, working directory, TTY and start time, then verified its exit. The coordinator stopped at the rejected retry. It left the Task and its Dispatch history intact.
 
-The reply-loss check covers the local caller's output pipe. Network interruption, paired-server recovery, provider quota exhaustion and the optional Opus xhigh route remain untested.
+The December 1 reply-loss check covered the local caller's output pipe. That run did not exercise network interruption, paired-server recovery, provider quota exhaustion or the optional Opus xhigh route.
 
 ## Same-Task recovery after a confirmed process exit
 

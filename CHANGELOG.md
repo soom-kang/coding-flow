@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0 — 2026-12-03
+
+First stable release. Install from `soom-kang/coding-flow` without a tag. New Runs use workflow policy 2. Existing policy 1 Runs resume with the bundled beta.2 contract.
+
+- When a scoped Opus usage or spend limit is exhausted, or the model is unavailable, a fresh Astra worker can take design or independent review at the same effort. Sol xhigh still performs first review and tests on the standard route.
+- After launch, a model change uses the same Task's single automatic retry. Uncertain worker exit holds the Task until the coordinator can reconcile it.
+- Local Orca tests covered both fallback roles, isolated reviewer sessions, lost launch replies and retry exhaustion. A live spend denial on an externally owned terminal verified the hold on uncertain exit. Resumption after that specific incident remains unverified. [Run evidence](docs/validation.md#workflow-policy-2-on-orca-14287)
+
 ## v0.1.0-beta.2 — 2026-12-01
 
 - Recover a `ready` Task after a confirmed worker process exit by starting a fresh Dispatch on the same Task. Eligible `failed` and `blocked` Tasks use `--retry-of`. Both paths share one automatic retry per Task.
