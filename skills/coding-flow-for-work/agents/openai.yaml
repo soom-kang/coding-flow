@@ -1,0 +1,4 @@
+interface:
+  display_name: "Coding Flow for Work"
+  short_description: "Orca coding with company Gemini design and code reviews"
+  default_prompt: "Use $coding-flow-for-work in the selected Orca project for this coding task."

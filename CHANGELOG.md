@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — Optional work skill
+
+- `npx skills add soom-kang/coding-flow` now offers `coding-flow-for-work` (1.0.3). Select both names on a fresh install or add the work skill alongside an installed `coding-flow` using policy 2. The work variant adds separate design and code reviews in company Gemini Web.
+
 ## v1.0.0 — 2026-12-03
 
 First stable release. Install from `soom-kang/coding-flow` without a tag. New Runs use workflow policy 2. Existing policy 1 Runs resume with the bundled beta.2 contract.

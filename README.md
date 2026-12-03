@@ -14,6 +14,14 @@ Give one coding request to an Astra coordinator in Orca. Astra owns the Run, ass
    npx skills add soom-kang/coding-flow --global --skill coding-flow --agent codex claude-code
    ```
 
+   To also review the design and code in company Gemini Web, install both skills in the same scope. The optional work skill reads the base skill's workflow policy.
+
+   ```sh
+   npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
+   ```
+
+   If Coding Flow is already installed globally, select just `--skill coding-flow-for-work` to add the work variant. To preview the choices, run `npx skills add soom-kang/coding-flow --list`.
+
    This command installs from the default branch (`main`). Run it again to update or switch an existing beta install to `main`. For a project-only install, run it in the project directory and omit `--global`. For a fixed release, download `coding-flow.zip` and its checksum manifest. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
 
 2. Open the target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. The workflow uses Orca's orchestration skill and CLI, a local Python 3 interpreter for the availability check, and provider access for the roles you run.
@@ -26,6 +34,8 @@ Give one coding request to an Astra coordinator in Orca. Astra owns the Run, ass
    ```
 
 A small, reversible change with a known fix and a clear check can go to one Sol worker. Astra checks the result. If you explicitly request a design or independent review, the corresponding stage runs.
+
+To use the work variant, invoke `$coding-flow-for-work` in the same kind of Orca chat. It uses a separate conversation for each review in your signed-in company Chrome profile. A Chrome-capable desktop can submit and collect the reviews automatically. You can also submit the prepared request in Chrome and return the saved reply. [Work workflow and prerequisites](skills/coding-flow-for-work/SKILL.md)
 
 ## Who does what
 

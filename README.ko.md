@@ -14,6 +14,14 @@ Orca에서 Astra에게 코딩 작업을 맡기면 하나의 Run 안에서 작업
    npx skills add soom-kang/coding-flow --global --skill coding-flow --agent codex claude-code
    ```
 
+   회사 Gemini Web에서 설계와 코드까지 검토하려면 아래처럼 두 스킬을 같은 범위에 설치하세요. 업무용 스킬이 기본 스킬의 실행 정책을 읽습니다.
+
+   ```sh
+   npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
+   ```
+
+   기본 스킬이 이미 전역 설치되어 있다면 `--skill coding-flow-for-work`만 지정해 업무용을 추가할 수 있습니다. 선택 목록은 `npx skills add soom-kang/coding-flow --list`로 확인하세요.
+
    이 명령은 기본 브랜치인 `main`에서 설치합니다. 베타에서 정식 버전으로 옮기거나 이후 변경 사항을 받으려면 같은 명령을 다시 실행하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 특정 릴리즈를 보관하려면 `coding-flow.zip`과 체크섬 파일을 함께 받으세요. [최신 정식 릴리즈](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
 
 2. Orca에서 작업할 프로젝트를 열고 **Codex Astra 6.2** 채팅의 추론 강도를 **`xhigh`**로 설정합니다. 실행에는 Orca의 orchestration 스킬과 CLI, 모델 이용 가능 여부를 확인하는 Python 3, 각 역할에 필요한 모델 접근 권한이 필요합니다.
@@ -26,6 +34,8 @@ Orca에서 Astra에게 코딩 작업을 맡기면 하나의 Run 안에서 작업
    ```
 
 수정 범위가 좁고 원복이 쉬우며 검증 방법이 분명하면 Sol 한 명이 구현과 테스트를 맡고 Astra가 결과를 확인합니다. 기획이나 독립 리뷰를 명시적으로 요청하면 해당 단계도 진행합니다.
+
+업무용은 같은 Orca 채팅에서 `$coding-flow-for-work`로 호출합니다. 로그인된 회사 Chrome에서 설계와 코드를 각각 새 대화로 검토합니다. Chrome 제어가 가능한 데스크톱에서는 질문 제출과 답변 회수가 자동으로 진행됩니다. 직접 제출하는 경우에도 저장된 답변으로 같은 Run을 이어갈 수 있습니다. [업무용 워크플로와 실행 조건](skills/coding-flow-for-work/SKILL.md)
 
 ## 단계별 역할
 
