@@ -4,7 +4,7 @@
 
 # Coding Flow
 
-Give one coding request to an Astra coordinator in Orca. Astra owns the Run, assigns each Task to a Codex worker and checks the result. On the standard route, Opus designs the change, Sol reviews and tests the implementation, and a fresh session reviews the integrated code.
+Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by change type, verifies the integrated candidate and returns code and documents in the original chat. The base workflow runs locally. The work variant adds company Gemini Web.
 
 ## Install and start
 
@@ -14,15 +14,15 @@ Give one coding request to an Astra coordinator in Orca. Astra owns the Run, ass
    npx skills add soom-kang/coding-flow --global --skill coding-flow --agent codex claude-code
    ```
 
-   To also review the design and code in company Gemini Web, install both skills in the same scope. The optional work skill reads the base skill's workflow policy.
+   To add company Gemini Web design review, Neon frontend authoring and code cross-review, install both skills in the same scope.
 
    ```sh
    npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
    ```
 
-   If Coding Flow is already installed globally, select just `--skill coding-flow-for-work` to add the work variant. To preview the choices, run `npx skills add soom-kang/coding-flow --list`.
+   If `coding-flow` v2.0.0 (policy 3) is already installed in the same scope, add just `--skill coding-flow-for-work`. To preview the choices, run `npx skills add soom-kang/coding-flow --list`.
 
-   This command installs from the default branch (`main`). Run it again to update or switch an existing beta install to `main`. For a project-only install, run it in the project directory and omit `--global`. For a fixed release, download `coding-flow.zip` and its checksum manifest. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
+   These commands install from the default branch (`main`). Use `soom-kang/coding-flow@v2.0.0` to pin this release. For a project-only install, run the command in the project directory and omit `--global`. For offline installation, download `coding-flow.zip` for the base skill or `coding-flow-work-bundle.zip` for both skills, along with `package-manifest.json`. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
 
 2. Open the target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. The workflow uses Orca's orchestration skill and CLI, a local Python 3 interpreter for the availability check, and provider access for the roles you run.
 
@@ -33,26 +33,26 @@ Give one coding request to an Astra coordinator in Orca. Astra owns the Run, ass
    Keep valid labels working and test both cases through the CLI.
    ```
 
-A small, reversible change with a known fix and a clear check can go to one Sol worker. Astra checks the result. If you explicitly request a design or independent review, the corresponding stage runs.
+For bounded changes with a known solution, Astra can accept the plan inline. The applicable implementation, review, browser test and delivery steps still run.
 
-To use the work variant, invoke `$coding-flow-for-work` in the same kind of Orca chat. It uses a separate conversation for each review in your signed-in company Chrome profile. A Chrome-capable desktop can submit and collect the reviews automatically. You can also submit the prepared request in Chrome and return the saved reply. [Work workflow and prerequisites](skills/coding-flow-for-work/SKILL.md)
+Invoke `$coding-flow-for-work` to use Gemini Web in separate company Chrome conversations for design review, frontend work when applicable, and code cross-review. Sol applies the frontend patch in the Orca worktree. [Work workflow](skills/coding-flow-for-work/SKILL.md)
+
+For browser-assisted submission, keep an authorized desktop caller connected to the signed-in company Chrome profile. It can open the chat, send the prepared question, verify the completed response, and return the receipt to Orca. In the v2.0.0 trial the user had to click Send to obtain the needed responses. If a send stalls or returns to the draft, the caller checks the existing conversation before offering a manual handoff. [Gemini Web procedure](skills/coding-flow-for-work/references/web-review.md)
 
 ## Who does what
 
 | Stage | Model and effort | Result |
 | --- | --- | --- |
-| Run ownership | Codex Astra 6.2 · xhigh | Owns the Run and assigns, retries and accepts Tasks. |
-| Discovery | Codex Sol 6.2 · high | Locates the affected code, contracts and tests. |
-| Design | Claude Opus 5.5 · high or xhigh | Proposes the architecture and acceptance criteria. |
-| Plan validation | Astra coordinator · xhigh | Checks the design, dependencies and write scopes before assigning implementers. |
-| Implementation | Codex Sol 6.2 · medium/high/xhigh, or Codex Astra 6.2 · xhigh | Sol handles bounded work. Astra handles difficult changes such as concurrency or interacting contracts. |
-| First review | Fresh Codex Sol 6.2 · xhigh | Reviews and tests the integrated candidate. |
-| Independent review | Fresh Claude Opus 5.5 · high or xhigh | Reviews the original requirements, accepted criteria and exact candidate in a session separate from the planner. |
-| Resolution | Codex workers under Astra | Apply fixes, rerun affected checks and report which version was reviewed. |
+| Run and technical acceptance | Codex Astra 6.2 · xhigh | Assigns Tasks and accepts the exact tested candidate. |
+| Planning and architecture | Claude Opus 5.5 · high or xhigh | Defines contracts and acceptance checks. A verified denial can route design to a fresh Astra at the same effort. |
+| UI/UX | Codex Astra · adaptive | Defines behavior, screen states and accessibility for UI changes. |
+| Implementation | Sol xhigh / Astra xhigh | Sol takes standard features and routine Kubernetes changes. Astra takes structural refactors and complex Kubernetes changes. |
+| Test code | Sol high | Adds or updates applicable tests. |
+| Independent review | Fresh Astra xhigh | Reviews the frozen integrated candidate. |
+| Browser test | Antigravity CLI · Hydrogen | Exercises browser-facing changes in the running app. |
+| Documentation | Sol medium | Writes or updates the delivery document, using `write-me` for Korean. |
 
-### When Opus is unavailable
-
-Only design and independent review can switch from Opus 5.5 to a fresh Astra 6.2 worker at the same effort, after confirmed usage or spend exhaustion or explicit model unavailability. Unknown availability selects Opus first. Switching after launch uses the Task’s one recovery allowance. A blocked Sol first review holds the standard route. The final reviewer uses a session distinct from every earlier participant. [Availability and recovery](skills/coding-flow/references/opus-fallback.md)
+[Task routing](skills/coding-flow/references/task-routing.md) · [Browser tests](skills/coding-flow/references/browser-test.md) · [Final documentation](skills/coding-flow/references/delivery-v3.md)
 
 ## Working in one Run
 
@@ -60,7 +60,7 @@ Each Task has one active implementer. Independent writes can run in parallel in 
 
 To resume, return to the original coordinator with the Run ID. An unknown launch response requires checking the existing Dispatch before starting again. Once the failure cause is resolved and worker exit is confirmed, Astra checks the existing output and reserves at most one automatic retry on the same Task. If Orca returned the Task to `ready`, Astra starts a new Dispatch on it. An eligible `failed` or `blocked` Task uses `--retry-of`. If a required provider is unavailable, the coordinator records the blocker. Pushes and deployments require the user's explicit approval for the destination.
 
-Release `v1.0.0` ships workflow policy 2 for new Runs. A Run started under policy 1 resumes with its original coordinator and the bundled beta.2 policy. [Previous Run policy](skills/coding-flow/references/v1/entry.md)
+Policy 3 applies to new v2.0.0 Runs. Resume earlier Runs with [policy 1](skills/coding-flow/references/v1/entry.md) or [policy 2](skills/coding-flow/references/v2/entry.md) and their original coordinator.
 
 If you used an earlier `codex-flow` or `roleflow`, keep its original entry and role files for unfinished Runs. [Scheduling details](skills/coding-flow/references/scheduling.md) · [Review and recovery](skills/coding-flow/references/review-recovery.md)
 

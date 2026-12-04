@@ -1,4 +1,4 @@
-"""Bind two human-visible browser reviews to immutable local inputs."""
+"""Bind Gemini Web reviews and frontend patches to immutable local inputs."""
 
 import argparse
 import hashlib
@@ -41,10 +41,16 @@ def prepare(args):
     meta = dict(run=args.run, stage=args.stage, snapshot=args.snapshot,
                 packet_sha256=digest(packet.encode()))
     review_id = "GW-" + digest(encoded(meta))[:24]
+    result_format = (
+        "Give READY on its own line, then one fenced diff block containing a unified diff, "
+        "or give INSUFFICIENT_EVIDENCE and the specific missing information.\n"
+        if args.stage == "frontend" else
+        "Give PASS, FIX_REQUIRED or INSUFFICIENT_EVIDENCE, then specific reasons or checks.\n"
+    )
     request = (f"Review ID {review_id}\nSnapshot {args.snapshot}\n"
                f"Stage {args.stage}\n\n{packet}\n\n"
                "Begin your final reply with the Review ID and Snapshot exactly as given. "
-               "Give PASS, FIX_REQUIRED or INSUFFICIENT_EVIDENCE, then specific reasons or checks.\n")
+               + result_format)
     directory = args.evidence / "gemini-web" / review_id
     directory.mkdir(parents=True, exist_ok=True)
     publish(directory / "request.txt", request.encode())
@@ -67,6 +73,39 @@ def claim(directory):
     return directory / "claimed.json"
 
 
+def parse_frontend(reply):
+    verdicts = re.findall(r"^(?:Verdict:\s*)?(READY|INSUFFICIENT_EVIDENCE)[ \t]*$",
+                          reply, flags=re.MULTILINE)
+    fence = chr(96) * 3
+    patches = re.findall(rf"^{fence}(?:diff|patch)[ \t]*\n(.*?)\n{fence}[ \t]*$",
+                         reply, flags=re.MULTILINE | re.DOTALL)
+    if verdicts == ["READY"] and len(patches) == 1:
+        patch = patches[0]
+        if re.search(r"^--- .+\n\+\+\+ .+\n@@ ", patch, flags=re.MULTILINE):
+            return dict(verdict="READY", patch=patch + "\n")
+    if verdicts == ["INSUFFICIENT_EVIDENCE"] and not patches:
+        details = re.sub(
+            r"^(?:Review ID .*|Snapshot .*|(?:Verdict:\s*)?INSUFFICIENT_EVIDENCE)$",
+            "", reply, flags=re.MULTILINE,
+        )
+        if any(char.isalpha() for char in details):
+            return dict(verdict="INSUFFICIENT_EVIDENCE")
+    raise ValueError("Expected READY with one unified diff or INSUFFICIENT_EVIDENCE with reasons")
+
+
+def parse_review(meta, reply):
+    verdicts = set(re.findall(r"\b(?:PASS|FIX_REQUIRED|INSUFFICIENT_EVIDENCE)\b", reply))
+    if len(verdicts) != 1:
+        raise ValueError("Expected one unambiguous verdict")
+    verdict = verdicts.pop()
+    details = reply.replace(meta["review_id"], "").replace(meta["snapshot"], "")
+    details = re.sub(r"\b(?:Review ID|Snapshot|Verdict|" + verdict + r")\b", "", details,
+                     flags=re.IGNORECASE)
+    if not any(char.isalpha() for char in details):
+        raise ValueError("Reply contains no review reasoning or checks")
+    return dict(verdict=verdict)
+
+
 def record(args):
     meta = read_request(args.directory)
     if not (args.directory / "claimed.json").is_file():
@@ -87,16 +126,10 @@ def record(args):
     reply = args.reply.read_text(encoding="utf-8").strip()
     if meta["review_id"] not in reply or meta["snapshot"] not in reply:
         raise ValueError("Reply lacks the expected review ID or snapshot")
-    verdicts = set(re.findall(r"\b(?:PASS|FIX_REQUIRED|INSUFFICIENT_EVIDENCE)\b", reply))
-    if len(verdicts) != 1 or not args.mode.strip():
-        raise ValueError("Expected one unambiguous verdict and the observed UI mode")
-    verdict = verdicts.pop()
-    details = reply.replace(meta["review_id"], "").replace(meta["snapshot"], "")
-    details = re.sub(r"\b(?:Review ID|Snapshot|Verdict|" + verdict + r")\b", "", details,
-                     flags=re.IGNORECASE)
-    if not any(char.isalpha() for char in details):
-        raise ValueError("Reply contains no review reasoning or checks")
-    receipt = dict(meta, url=args.url, mode=args.mode, verdict=verdict, reply=reply)
+    if not args.mode.strip():
+        raise ValueError("Expected the observed UI mode")
+    outcome = parse_frontend(reply) if meta["stage"] == "frontend" else parse_review(meta, reply)
+    receipt = dict(meta, url=args.url, mode=args.mode, reply=reply, **outcome)
     path = args.directory / "receipt.json"
     publish(path, encoded(receipt))
     return path
@@ -108,7 +141,7 @@ def main():
     p = commands.add_parser("prepare")
     p.add_argument("evidence", type=Path)
     p.add_argument("run")
-    p.add_argument("stage", choices=("design", "code"))
+    p.add_argument("stage", choices=("design", "frontend", "code"))
     p.add_argument("snapshot")
     p.add_argument("packet", type=Path)
     c = commands.add_parser("claim")

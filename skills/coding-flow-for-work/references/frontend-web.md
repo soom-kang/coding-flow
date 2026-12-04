@@ -1,0 +1,9 @@
+# Gemini Web frontend handoff
+
+Use this stage for frontend implementation in `coding-flow-for-work`. The local Orca coordinator owns the Task. The input is the accepted UI/UX contract, the authorized baseline files or excerpts, and the allowed write paths. Use the signed-in standalone company Chrome profile and a new **Gemini Web 4 Neon** conversation. Choose available effort by frontend complexity and record the observed setting.
+
+1. Freeze the relevant baseline and prepare a `frontend` request with `scripts/web_gate.py`, as in [the Web review protocol](web-review.md). Give Neon the framework conventions, existing components, relevant file content and behavioral tests. Ask for one unified diff relative to the supplied baseline. Send the approved packet once. A different browser conversation handles design review and a later one handles code review.
+2. Capture the substantive response, preserving code indentation. Record it with the matching request ID, snapshot and conversation URL. Use the returned `patch` only for a `READY` receipt. `INSUFFICIENT_EVIDENCE` keeps the frontend Task pending. The coordinator can narrow the request or ask for a permitted baseline excerpt when needed.
+3. Assign one Sol xhigh worker to compare the actual baseline, inspect the patch and confirm that all touched paths are allowed. Apply it only after `git apply --check` or an equivalent check proves it matches. Keep the returned patch and local integration delta in Run evidence. The local worker handles necessary compatibility fixes within scope and runs the repository checks. If substantial implementation is still missing, return the scoped issue to the Neon stage or get a user-approved change of route.
+
+The frontend response is a code artifact. The independent Astra review, Gemini Web code review and agy browser results are captured separately against the integrated candidate.

@@ -1,5 +1,17 @@
 # Coding Flow validation
 
+## Workflow policy 3 with and without Gemini Web
+
+On December 4, 2026, two local Orca Runs independently implemented and verified the same disposable Selection Pad fixture. Both kept their original Astra xhigh coordinator, exercised a fresh Astra high design assignment after a verified Opus spend denial and user approval, and finished with a Korean README written by Sol medium using `write-me`.
+
+| Path | Observed result |
+| --- | --- |
+| Base workflow | Zero Gemini Web requests. Sol xhigh implemented the feature. Seven Node tests, a fresh Astra xhigh review, and agy Hydrogen click checks in isolated Chrome passed. |
+| Work workflow | Three separate company Chrome conversations produced design findings, a Neon Low frontend patch, and a final code `PASS` after clarification. Sol xhigh applied the patch. Six persistent Node tests, a separate supplemental run of seven checks, and the independent Astra xhigh review passed. |
+| Work browser test | agy Hydrogen Medium made 34 isolated Chrome tool calls independently of Gemini Web. Clicks and actual keyboard input verified the cap, Reset reachability, and activation after reset. Forced event delivery and no-op text writes were verified in Node. |
+
+Gemini Web automation prepared and verified the packets and relayed the results into Orca. The work trial used manual Send in the signed-in company Chrome profile. An early submission returned `1211` and other attempts left the prompt pending or restored the draft. The trial did not establish the cause. Chrome reported one resource 404 with an unidentified request URL in the work fixture. Screen-reader speech was not measured.
+
 ## Workflow policy 2 on Orca 1.4.287
 
 Release `v1.0.0` includes the workflow policy exercised here. On December 3, 2026, the globally installed policy ran in a disposable local Orca profile. A single Astra 6.2 xhigh Coordinator owned Run `run_b6a1479aafe3`. The positive fixture supplied a current, scoped Opus denial before either assignment. The denial was controlled test input. Orca created real Tasks and Dispatches, and the selected providers executed the work.
@@ -79,11 +91,11 @@ This test killed the worker before it produced an output. Recovery after a crash
 
 ## Verify a release download
 
-The `.skill` and `.zip` downloads contain identical ZIP bytes. Compare the SHA-256 of the downloaded file to its entry in `package-manifest.json`. The manifest also lists the SHA-256 of each extracted file.
+`coding-flow.skill` and `coding-flow.zip` contain identical ZIP bytes for the base skill. `coding-flow-work-bundle.zip` contains sibling `coding-flow/` and `coding-flow-for-work/` directories. Compare each downloaded file's SHA-256 to its `archives` entry in `package-manifest.json`. Use `files` for extracted base checksums and `work_bundle_files` for the bundle.
 
 ```sh
-shasum -a 256 coding-flow.zip coding-flow.skill
-unzip -l coding-flow.zip
+shasum -a 256 coding-flow.zip coding-flow.skill coding-flow-work-bundle.zip
+unzip -l coding-flow-work-bundle.zip
 ```
 
-To reproduce the downloads, check out the release tag and run `python3 scripts/package.py`. The packager reads the committed `skills/coding-flow/` tree and writes both downloads and the manifest to `dist/`.
+To reproduce the v2.0.0 downloads, check out the release tag and run `python3 scripts/package.py`. The packager reads both committed skill trees and writes the downloads and the manifest to `dist/`.

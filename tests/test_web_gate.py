@@ -124,6 +124,36 @@ class WebGateTest(unittest.TestCase):
         self.assertEqual((review["stage"], review["verdict"], review["snapshot"]),
                          ("code", "FIX_REQUIRED", code_sha))
 
+    def test_frontend_requires_a_bound_patch_and_uses_a_separate_conversation(self):
+        self.cli("claim", self.directory)
+        self.record()
+        self.directory = Path(self.prepare("frontend").stdout.strip())
+        meta = json.loads((self.directory / "request.json").read_text())
+        self.cli("claim", self.directory)
+        head = f"Review ID {meta['review_id']}\nSnapshot {SHA}\n"
+        self.reply.write_text(head + "PASS\nLooks good.")
+        self.assertNotEqual(self.record("https://gemini.google.com/app/frontend", ok=False).returncode, 0)
+        fence = chr(96) * 3
+        patch = "--- a/app.js\n+++ b/app.js\n@@ -1 +1 @@\n-  return null;\n+  return 1;\n"
+        self.reply.write_text(head + f"Verdict: READY\n{fence}diff\n{patch}{fence}\n")
+        self.assertNotEqual(self.record(ok=False).returncode, 0)
+        self.record("https://gemini.google.com/app/frontend")
+        receipt = json.loads((self.directory / "receipt.json").read_text())
+        self.assertEqual((receipt["stage"], receipt["verdict"], receipt["patch"]),
+                         ("frontend", "READY", patch))
+
+    def test_frontend_can_report_missing_input_without_a_patch(self):
+        self.directory = Path(self.prepare("frontend").stdout.strip())
+        meta = json.loads((self.directory / "request.json").read_text())
+        self.cli("claim", self.directory)
+        head = f"Review ID {meta['review_id']}\nSnapshot {SHA}\nINSUFFICIENT_EVIDENCE\n"
+        self.reply.write_text(head)
+        self.assertNotEqual(self.record(ok=False).returncode, 0)
+        self.reply.write_text(head + "Provide the current counter handler.")
+        self.record()
+        receipt = json.loads((self.directory / "receipt.json").read_text())
+        self.assertNotIn("patch", receipt)
+
 
 if __name__ == "__main__":
     unittest.main()
