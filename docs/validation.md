@@ -1,5 +1,32 @@
 # Coding Flow validation
 
+## Policy 4 Browser QA PoC
+
+On December 6, 2026, two independent subscription sessions exercised the same two local Selection Pad builds with Playwright CLI 0.1.22 and installed Chrome. The control uses the previous synthetic fixture. The defect changes the selection cap from three to four. HTTP response fingerprints and the actual browser URL identified the builds. Each session started with fresh, nonpersistent browser state and checked initial state, click progression, the cap, reset, keyboard activation and a 390 × 740 viewport. The coordinator inspected all four viewport captures.
+
+| Agent and evidence | Control | Injected defect | Driver calls | Approximate turn wall time |
+| --- | --- | --- | --- | --- |
+| Claude Sonnet 5.5. Provider assistant metadata reported high. Claude reported Fast off. | 6 PASS | 5 PASS, CAP FAIL at count 4 | 38 | 50 s |
+| Codex GPT-6.1 Sol. Native Codex turn context reported high. Standard was requested and the Fast feature was disabled. The context omitted the observed tier. | 6 PASS | 5 PASS, CAP FAIL at count 4 | 38 | 158 s |
+
+Each agent detected the deliberate defect and gave it no PASS. This is a small comparison with one completed turn per model and two builds per turn. No usage-limit improvement, subscription consumption, or performance comparison to the earlier AGY trial was established.
+
+The first Sol attempt was blocked by its macOS daemon cache permissions. An isolated cache got past that error, then Chrome exited with SIGABRT inside the nested sandbox. The successful Sol run used named, nonpersistent browser sessions opened on the approved host with local fixtures. Sol issued the same Playwright CLI interactions from its existing sandbox. An intermediate host run caught the defect by keyboard but exposed a fixture wrapper bug with frame-prefixed refs. The completed run also captured the full pointer checks after the wrapper fix. A separate isolation check left two sessions on the same URL concurrently and verified counts of one and zero after a click in only one session.
+
+Orca 1.4.291 exposed the native model and effort flags. The caller had no bound coordinator identity, so these two model turns ran as a standalone PoC. Tests cover scoped denial, ready/failed/blocked recovery decisions, lost-start holds, the one-retry limit, missing evidence, speed opt-in and policy links with synthetic inputs.
+
+## Policy 4 native Orca acceptance
+
+On December 6, 2026, a verified Codex Astra 6.2 xhigh session on Orca 1.4.291 started the test Runs with Standard speed. Three native Tasks and four Dispatches covered normal Browser QA, same-Task recovery and Policy 3 compatibility.
+
+| Case | Observed result |
+| --- | --- |
+| Native Browser QA | PASS. Sonnet 5.5 high used Playwright on the frozen Selection Pad control. The browser log and viewport capture matched the approved URL, candidate fingerprint and unique browser session. |
+| Same-Task recovery | PASS. A separate Sonnet Dispatch reported a controlled model-unavailable condition. After confirming its exit and reserving one retry, Astra started a fresh Codex GPT-6.1 Sol high Dispatch with the native predecessor link. Sol passed the same browser checks in a separate session. The recovery Task had exactly two Dispatches. |
+| Policy 3 resume | PASS. The original owner returned to a seeded policy 3 Run in the same workspace and completed its existing read-only checkpoint. The archived browser procedure matched the v2.0.1 tag. |
+
+The native test used a local synthetic fixture and a test-only denial. It did not exercise an actual provider limit, company Gemini Web or AGY browser execution. The resume check covered a seeded compatibility Run.
+
 ## Workflow policy 3 with and without Gemini Web
 
 On December 4, 2026, two local Orca Runs independently implemented and verified the same disposable Selection Pad fixture. Both kept their original Astra xhigh coordinator, exercised a fresh Astra high design assignment after a verified Opus spend denial and user approval, and finished with a Korean README written by Sol medium using `write-me`.
@@ -98,6 +125,6 @@ shasum -a 256 coding-flow.zip coding-flow.skill
 unzip -l coding-flow.zip
 ```
 
-To reproduce the v2.0.1 downloads, check out the tag and run `python3 scripts/package.py --base-only`. The packager reads the committed base skill tree and writes the downloads and manifest to `dist/`.
+To reproduce the v2.1.0 or v2.0.1 base downloads, check out the matching tag and run `python3 scripts/package.py --base-only`. The packager reads the committed base skill tree and writes the downloads and manifest to `dist/`.
 
 The v2.0.0 release also includes `coding-flow-work-bundle.zip` with sibling `coding-flow/` and `coding-flow-for-work/` directories. Use its manifest's `archives` to verify the ZIP and `work_bundle_files` to verify its contents. To reproduce those downloads, check out `v2.0.0` and run `python3 scripts/package.py`.

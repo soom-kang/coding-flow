@@ -20,9 +20,9 @@ Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정�
    npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
    ```
 
-   같은 설치 범위에 `coding-flow` v2.0.0(정책 3)이 이미 있다면 `--skill coding-flow-for-work`만 지정해 업무용을 추가할 수 있습니다. 선택 목록은 `npx skills add soom-kang/coding-flow --list`로 확인하세요.
+   새 업무용 Run을 시작할 때는 두 스킬을 같은 리비전에서 설치하세요. 업무용 진입점은 Run을 열기 전에 같은 설치 범위의 기본 정책을 확인합니다. 선택 목록은 `npx skills add soom-kang/coding-flow --list`로 확인하세요.
 
-   이 명령은 기본 브랜치인 `main`에서 설치합니다. 기본 스킬을 이번 버전으로 고정하려면 `soom-kang/coding-flow@v2.0.1`을 지정하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 파일로 설치할 때는 최신 릴리스에서 `coding-flow.zip`과 `package-manifest.json`을 받으세요. 업무용 번들은 [v2.0.0 릴리스](https://github.com/soom-kang/coding-flow/releases/tag/v2.0.0)에서 받을 수 있습니다. [최신 정식 릴리스](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
+   이 명령은 기본 브랜치인 `main`에서 설치합니다. 기본 스킬을 이번 버전으로 고정하려면 `soom-kang/coding-flow@v2.1.0`을 지정하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 파일로 설치할 때는 최신 릴리스에서 `coding-flow.zip`과 `package-manifest.json`을 받으세요. 업무용 번들은 [v2.0.0 릴리스](https://github.com/soom-kang/coding-flow/releases/tag/v2.0.0)에서 받을 수 있습니다. [최신 정식 릴리스](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
 
 2. Orca에서 작업할 프로젝트를 열고 **Codex Astra 6.2** 채팅의 추론 강도를 **`xhigh`**로 설정합니다. 실행에는 Orca의 orchestration 스킬과 CLI, 모델 이용 가능 여부를 확인하는 Python 3, 각 역할에 필요한 모델 접근 권한이 필요합니다.
 
@@ -49,10 +49,12 @@ Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정�
 | 구현 | Sol xhigh / Astra xhigh | Sol은 일반 기능과 정형 Kubernetes 변경을 맡고, Astra는 구조적 리팩터링과 복잡한 Kubernetes 변경을 맡습니다. |
 | 테스트 코드 | Sol high | 필요한 테스트를 추가하거나 수정합니다. |
 | 독립 리뷰 | 새 Astra xhigh | 확정한 통합 코드 후보를 검토합니다. |
-| 브라우저 테스트 | Antigravity CLI · Hydrogen | 브라우저 동작이 바뀐 경우 실행 중인 앱을 확인합니다. |
+| Browser QA | 새 Sonnet 5.5 high · Playwright CLI | 브라우저 동작이 달라진 경우 고정 후보를 실제 앱에서 확인합니다. 이용 불가가 확인되면 같은 QA Task에서 새 GPT-6.1 Sol high로 전환할 수 있습니다. |
 | 최종 문서 | Sol medium | 최종 문서를 작성하거나 갱신합니다. 한국어에는 `write-me`를 적용합니다. |
 
 [Task 배정](skills/coding-flow/references/task-routing.md) · [브라우저 테스트](skills/coding-flow/references/browser-test.md) · [최종 문서](skills/coding-flow/references/delivery-v3.md)
+
+Browser QA에는 Orca 실행 호스트에서 승인된 로컬 Playwright CLI와 브라우저를 사용합니다. QA를 배정하기 전에 버전과 실행 권한을 확인하세요. 프로젝트에 필요한 명령을 지원하는 CLI가 있으면 그대로 사용할 수 있습니다. 모델은 기존 Claude Code 또는 Codex 구독을 사용합니다. Standard가 기본이며, 현재 작업 프롬프트에서 명시적으로 요청하고 구독과 실행 환경이 지원할 때만 Fast를 적용합니다.
 
 ## 같은 Run에서 이어가기
 
@@ -60,7 +62,7 @@ Task마다 한 번에 한 명만 코드를 수정합니다. 입력 상태가 같
 
 중단한 작업은 원래 Coordinator 채팅에 Run ID를 전달해 재개합니다. 실행 요청에 대한 응답이 유실되면 기존 Dispatch 상태부터 확인합니다. 실패 원인이 해소되고 Worker 종료가 확인되면 Astra는 남은 결과물을 확인한 뒤 같은 Task에서 최대 한 번 자동 재시도합니다. Orca가 Task를 `ready`로 돌려놓으면 새 Dispatch를 시작하고, 재시도 가능한 `failed` 또는 `blocked` Task에는 `--retry-of`를 사용합니다. 필수 모델을 사용할 수 없으면 막힌 단계를 기록합니다. Push와 배포는 대상을 명시해 사용자의 승인을 받습니다.
 
-v2.0.0부터 새 Run에는 정책 3을 적용합니다. 기존 Run은 원래 Coordinator와 함께 [정책 1](skills/coding-flow/references/v1/entry.md) 또는 [정책 2](skills/coding-flow/references/v2/entry.md)로 재개합니다.
+현재 소스에서 시작하는 새 Run에는 정책 4를 적용합니다. 기존 Run은 원래 Coordinator와 작업공간에서 [정책 1](skills/coding-flow/references/v1/entry.md), [정책 2](skills/coding-flow/references/v2/entry.md), [정책 3](skills/coding-flow/references/v3/entry.md) 중 기록된 버전으로 재개합니다. 정책 3의 기존 브라우저 절차는 번들된 참조에서 확인할 수 있습니다. 정책 3의 마지막 기본형 공개 버전은 `v2.0.1`입니다.
 
 이전 `codex-flow` 또는 `roleflow` Run이 진행 중이라면 당시의 스킬 진입점과 역할 파일을 보관하세요. [Task 배정](skills/coding-flow/references/scheduling.md) · [리뷰와 복구](skills/coding-flow/references/review-recovery.md)
 

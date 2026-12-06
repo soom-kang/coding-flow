@@ -1,4 +1,4 @@
-# Policy 3 Opus design fallback
+# Opus design fallback
 
 The coordinator applies this fallback to Opus design Tasks, including revisions. A confirmed provider denial allows a fresh Astra worker at the planned design effort. An explicit requirement for an Opus-only deliverable takes precedence over automatic substitution.
 
