@@ -22,7 +22,7 @@ Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정�
 
    같은 설치 범위에 `coding-flow` v2.0.0(정책 3)이 이미 있다면 `--skill coding-flow-for-work`만 지정해 업무용을 추가할 수 있습니다. 선택 목록은 `npx skills add soom-kang/coding-flow --list`로 확인하세요.
 
-   이 명령은 기본 브랜치인 `main`에서 설치합니다. 이 릴리스에 고정하려면 `soom-kang/coding-flow@v2.0.0`을 지정하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 파일로 설치할 때는 기본용 `coding-flow.zip`이나 두 스킬을 담은 `coding-flow-work-bundle.zip`을 `package-manifest.json`과 함께 받으세요. [최신 정식 릴리스](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
+   이 명령은 기본 브랜치인 `main`에서 설치합니다. 기본 스킬을 이번 버전으로 고정하려면 `soom-kang/coding-flow@v2.0.1`을 지정하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 파일로 설치할 때는 최신 릴리스에서 `coding-flow.zip`과 `package-manifest.json`을 받으세요. 업무용 번들은 [v2.0.0 릴리스](https://github.com/soom-kang/coding-flow/releases/tag/v2.0.0)에서 받을 수 있습니다. [최신 정식 릴리스](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
 
 2. Orca에서 작업할 프로젝트를 열고 **Codex Astra 6.2** 채팅의 추론 강도를 **`xhigh`**로 설정합니다. 실행에는 Orca의 orchestration 스킬과 CLI, 모델 이용 가능 여부를 확인하는 Python 3, 각 역할에 필요한 모델 접근 권한이 필요합니다.
 

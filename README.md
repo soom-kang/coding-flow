@@ -22,7 +22,7 @@ Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by 
 
    If `coding-flow` v2.0.0 (policy 3) is already installed in the same scope, add just `--skill coding-flow-for-work`. To preview the choices, run `npx skills add soom-kang/coding-flow --list`.
 
-   These commands install from the default branch (`main`). Use `soom-kang/coding-flow@v2.0.0` to pin this release. For a project-only install, run the command in the project directory and omit `--global`. For offline installation, download `coding-flow.zip` for the base skill or `coding-flow-work-bundle.zip` for both skills, along with `package-manifest.json`. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
+   These commands install from the default branch (`main`). Use `soom-kang/coding-flow@v2.0.1` to pin the base release. For a project-only install, run the command in the project directory and omit `--global`. For offline installation, download `coding-flow.zip` and `package-manifest.json` from the latest base release. The [v2.0.0 release](https://github.com/soom-kang/coding-flow/releases/tag/v2.0.0) provides the work bundle. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
 
 2. Open the target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. The workflow uses Orca's orchestration skill and CLI, a local Python 3 interpreter for the availability check, and provider access for the roles you run.
 
@@ -60,7 +60,7 @@ Each Task has one active implementer. Independent writes can run in parallel in 
 
 To resume, return to the original coordinator with the Run ID. An unknown launch response requires checking the existing Dispatch before starting again. Once the failure cause is resolved and worker exit is confirmed, Astra checks the existing output and reserves at most one automatic retry on the same Task. If Orca returned the Task to `ready`, Astra starts a new Dispatch on it. An eligible `failed` or `blocked` Task uses `--retry-of`. If a required provider is unavailable, the coordinator records the blocker. Pushes and deployments require the user's explicit approval for the destination.
 
-Policy 3 applies to new v2.0.0 Runs. Resume earlier Runs with [policy 1](skills/coding-flow/references/v1/entry.md) or [policy 2](skills/coding-flow/references/v2/entry.md) and their original coordinator.
+Policy 3 applies to new Runs from v2.0.0 onward. Resume earlier Runs with [policy 1](skills/coding-flow/references/v1/entry.md) or [policy 2](skills/coding-flow/references/v2/entry.md) and their original coordinator.
 
 If you used an earlier `codex-flow` or `roleflow`, keep its original entry and role files for unfinished Runs. [Scheduling details](skills/coding-flow/references/scheduling.md) · [Review and recovery](skills/coding-flow/references/review-recovery.md)
 

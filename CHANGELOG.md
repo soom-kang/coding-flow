@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.1 — 2026-12-06
+
+- Align the policy 3 reference documents with a fresh, read-only Astra xhigh review and an Opus fallback for design.
+- Give policy 2 its own bundled review, scheduling and fallback references so earlier Runs can resume on their recorded policy.
+- Remove company Gemini Web instructions and the unused configuration key from the base skill. Publish the base ZIP, identical `.skill` file and checksum manifest.
+
 ## v2.0.0 — 2026-12-04
 
 - Both skills ship in the same release. Install `coding-flow` by itself or add `coding-flow-for-work` alongside it. The release includes the existing base downloads and a ZIP containing both skills.

@@ -2,7 +2,7 @@
 name: coding-flow
 description: Run or resume the global Astra-led coding workflow in Orca when explicitly asked to use /coding-flow or $coding-flow. Coordinates task-specific Codex implementers and fresh independent review with a scoped Opus fallback.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Coding Flow
@@ -21,7 +21,7 @@ Create one native Run for the new request. Record its ID, coordinator identity, 
 
 - **Simple.** For bounded, reversible code changes with a known solution, one write scope, deterministic acceptance and low risk, Astra can accept the plan inline and record why a separate Opus design is unnecessary. The implementation, independent review, applicable browser test and delivery still use policy 3. Read-only questions are answered inline and start no Run.
 - **Standard.** Opus 5.5 handles planning, architecture and design. Astra adds UI/UX design for changes to screens or interaction. Once the requirements and contracts are accepted, Astra assigns Tasks by change type, integrates the results and freezes the candidate. See [model routing and technical acceptance](references/task-routing.md).
-- **Execution boundary.** This entry does not use Gemini Web for any stage. Frontend code is a local Sol xhigh Task. Applicable browser tests use the separate [Antigravity CLI browser path](references/browser-test.md) on the running candidate.
+- **Execution boundary.** Frontend code is a local Sol xhigh Task. Applicable browser tests use the separate [Antigravity CLI browser path](references/browser-test.md) on the running candidate.
 
 ## Final documentation and delivery
 

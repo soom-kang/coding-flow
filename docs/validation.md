@@ -91,11 +91,13 @@ This test killed the worker before it produced an output. Recovery after a crash
 
 ## Verify a release download
 
-`coding-flow.skill` and `coding-flow.zip` contain identical ZIP bytes for the base skill. `coding-flow-work-bundle.zip` contains sibling `coding-flow/` and `coding-flow-for-work/` directories. Compare each downloaded file's SHA-256 to its `archives` entry in `package-manifest.json`. Use `files` for extracted base checksums and `work_bundle_files` for the bundle.
+`coding-flow.skill` and `coding-flow.zip` contain identical ZIP bytes for the base skill. Compare each downloaded file's SHA-256 to its `archives` entry in `package-manifest.json`. Use `files` for extracted base checksums.
 
 ```sh
-shasum -a 256 coding-flow.zip coding-flow.skill coding-flow-work-bundle.zip
-unzip -l coding-flow-work-bundle.zip
+shasum -a 256 coding-flow.zip coding-flow.skill
+unzip -l coding-flow.zip
 ```
 
-To reproduce the v2.0.0 downloads, check out the release tag and run `python3 scripts/package.py`. The packager reads both committed skill trees and writes the downloads and the manifest to `dist/`.
+To reproduce the v2.0.1 downloads, check out the tag and run `python3 scripts/package.py --base-only`. The packager reads the committed base skill tree and writes the downloads and manifest to `dist/`.
+
+The v2.0.0 release also includes `coding-flow-work-bundle.zip` with sibling `coding-flow/` and `coding-flow-for-work/` directories. Use its manifest's `archives` to verify the ZIP and `work_bundle_files` to verify its contents. To reproduce those downloads, check out `v2.0.0` and run `python3 scripts/package.py`.

@@ -13,7 +13,6 @@ roles:
   browser_test: {executor: agy, model: gemini-4-hydrogen, effort: adaptive, when: browser_behavior_changes}
   documentation: {agent: codex, model: gpt-6.2-sol, effort: medium, korean_skill: write-me}
   fixes_and_integration: {assigner: coordinator, executor: implementation}
-gemini_web: disabled
 scheduling:
   active_implementers_per_task: 1
   max_simultaneous_workers: 4
