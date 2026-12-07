@@ -4,7 +4,7 @@
 
 # Coding Flow
 
-Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by change type, verifies the integrated candidate and returns code and documents in the original chat. The base workflow runs locally. The work variant adds company Gemini Web.
+Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by change type, verifies the integrated candidate and returns code and documents in the original chat. The base workflow runs locally.
 
 ## Install and start
 
@@ -14,15 +14,7 @@ Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by 
    npx skills add soom-kang/coding-flow --global --skill coding-flow --agent codex claude-code
    ```
 
-   To add company Gemini Web design review, Neon frontend authoring and code cross-review, install both skills in the same scope.
-
-   ```sh
-   npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
-   ```
-
-   If `coding-flow` v2.0.0 (policy 3) is already installed in the same scope, add just `--skill coding-flow-for-work`. To preview the choices, run `npx skills add soom-kang/coding-flow --list`.
-
-   These commands install from the default branch (`main`). Use `soom-kang/coding-flow@v2.0.0` to pin this release. For a project-only install, run the command in the project directory and omit `--global`. For offline installation, download `coding-flow.zip` for the base skill or `coding-flow-work-bundle.zip` for both skills, along with `package-manifest.json`. [Latest stable release](https://github.com/soom-kang/coding-flow/releases/latest) · [Verifying a download](docs/validation.md#verify-a-release-download)
+   To pin this release, use `https://github.com/soom-kang/coding-flow/tree/v2.0.0/skills/coding-flow` as the install source. Omit `--global` for a project-only installation. For offline installation use the release's `coding-flow.zip` and `package-manifest.json`. [Verifying a download](docs/validation.md#verify-a-release-download)
 
 2. Open the target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. The workflow uses Orca's orchestration skill and CLI, a local Python 3 interpreter for the availability check, and provider access for the roles you run.
 
@@ -34,10 +26,6 @@ Give one coding request to an Astra coordinator in Orca. Astra assigns Tasks by 
    ```
 
 For bounded changes with a known solution, Astra can accept the plan inline. The applicable implementation, review, browser test and delivery steps still run.
-
-Invoke `$coding-flow-for-work` to use Gemini Web in separate company Chrome conversations for design review, frontend work when applicable, and code cross-review. Sol applies the frontend patch in the Orca worktree. [Work workflow](skills/coding-flow-for-work/SKILL.md)
-
-For browser-assisted submission, keep an authorized desktop caller connected to the signed-in company Chrome profile. It can open the chat, send the prepared question, verify the completed response, and return the receipt to Orca. In the v2.0.0 trial the user had to click Send to obtain the needed responses. If a send stalls or returns to the draft, the caller checks the existing conversation before offering a manual handoff. [Gemini Web procedure](skills/coding-flow-for-work/references/web-review.md)
 
 ## Who does what
 
