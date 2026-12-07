@@ -1,4 +1,4 @@
-# Policy 4 candidate, review and recovery
+# Candidate, review and recovery
 
 Keep reviewed source read-only. Deliver a compact verdict via the native completion message when supported. If a multiline report needs a `--body-file`, the coordinator supplies a single writable report path in the Run evidence directory, outside the candidate. Give the reviewer that exact path and no access requirement to sibling reports. Do not create a second report in the provider scratchpad. Check the delivered report location separately from the code verdict.
 

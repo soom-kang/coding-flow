@@ -1,44 +1,90 @@
-name: coding-flow
-version: 4
-coordinator: {agent: codex, model: gpt-6.2-astra, effort: xhigh}
-roles:
-  design: {agent: claude, model: claude-opus-5-5, default_effort: high, elevated_effort: xhigh, fallback: {agent: codex, model: gpt-6.2-astra, effort: inherit, fresh_session: true}}
-  ui_ux: {agent: codex, model: gpt-6.2-astra, effort: adaptive, when: ui_change}
-  validate_and_decompose: {actor: coordinator}
-  implementation:
-    normal: {agent: codex, model: gpt-6.2-sol, effort: xhigh, types: [feature, backend, frontend, routine_kubernetes]}
-    difficult: {agent: codex, model: gpt-6.2-astra, effort: xhigh, types: [refactor, complex_kubernetes, complex_implementation]}
-  test_code: {agent: codex, model: gpt-6.2-sol, effort: high}
-  independent_review: {agent: codex, model: gpt-6.2-astra, effort: xhigh, fresh_session: true}
-  browser_test:
-    agent: claude
-    model: claude-sonnet-5-5
-    effort: high
-    allowed_efforts: [medium, high, xhigh]
-    executor: playwright-cli
-    fresh_session: true
-    when: browser_behavior_changes
-    fallback:
-      agent: codex
-      model: gpt-6.1-sol
-      effort: high
-      fresh_session: true
-      triggers: [usage_limit_reached, spend_limit_reached, model_unavailable]
-      requires_coordinator_authorization: true
-      uses_same_task_retry_after_dispatch: true
-  documentation: {agent: codex, model: gpt-6.2-sol, effort: medium, korean_skill: write-me}
-  fixes_and_integration: {assigner: coordinator, executor: implementation}
-scheduling:
-  active_implementers_per_task: 1
-  max_simultaneous_workers: 4
-  auto_retry_limit_per_task: 1
-  prerequisites: accepted_outputs
-  parallel_writes: isolated_worktrees_and_disjoint_write_scopes
-  owner_change_on_quota: false
-speed:
-  default: standard
-  fast: explicit_current_task_request_only
-routes:
-  standard: [design, ui_ux_if_needed, validate_and_decompose, implementation_and_test_code, integration, independent_review_and_applicable_browser_test, technical_acceptance, documentation, delivery]
-  simple_code: [coordinator_scope_check, implementation_and_applicable_test_code, integration, independent_review_and_applicable_browser_test, technical_acceptance, documentation, delivery]
-  simple_read_only: [coordinator_answer]
+{
+  "name": "coding-flow",
+  "version": 5,
+  "coordinator": {"agent": "codex", "model": "gpt-6.2-astra", "effort": "xhigh"},
+  "roles": {
+    "design": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "default_effort": "high",
+      "elevated_effort": "xhigh",
+      "fallback": {"agent": "codex", "model": "gpt-6.2-astra", "effort": "inherit", "fresh_session": true}
+    },
+    "ui_ux": {"agent": "codex", "model": "gpt-6.2-astra", "effort": "adaptive", "when": "ui_change"},
+    "validate_and_decompose": {"actor": "coordinator"},
+    "implementation": {
+      "normal": {
+        "agent": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "types": ["feature", "backend", "frontend", "routine_kubernetes"]
+      },
+      "difficult": {
+        "agent": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "xhigh",
+        "types": ["refactor", "complex_kubernetes", "complex_implementation"]
+      }
+    },
+    "test_code": {"agent": "codex", "model": "gpt-6.2-sol", "effort": "high"},
+    "independent_review": {"agent": "codex", "model": "gpt-6.2-astra", "effort": "xhigh", "fresh_session": true},
+    "browser_test": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "allowed_efforts": ["medium", "high", "xhigh"],
+      "executor": "playwright-cli",
+      "fresh_session": true,
+      "when": "browser_behavior_changes",
+      "fallback": {
+        "agent": "codex",
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "fresh_session": true,
+        "triggers": ["usage_limit_reached", "spend_limit_reached", "model_unavailable"],
+        "requires_coordinator_authorization": true,
+        "uses_same_task_retry_after_dispatch": true
+      }
+    },
+    "documentation": {"agent": "codex", "model": "gpt-6.2-sol", "effort": "medium", "korean_skill": "write-me"},
+    "fixes_and_integration": {"assigner": "coordinator", "executor": "implementation"}
+  },
+  "scheduling": {
+    "active_implementers_per_task": 1,
+    "max_simultaneous_workers": 4,
+    "auto_retry_limit_per_task": 1,
+    "prerequisites": "accepted_outputs",
+    "parallel_writes": "isolated_worktrees_and_disjoint_write_scopes",
+    "owner_change_on_quota": false
+  },
+  "speed": {"default": "standard", "fast": "explicit_current_task_request_only"},
+  "routes": {
+    "standard": [
+      "design",
+      "ui_ux_if_needed",
+      "validate_and_decompose",
+      "implementation_and_test_code",
+      "integration",
+      "independent_review_and_applicable_browser_test",
+      "technical_acceptance",
+      "documentation",
+      "delivery"
+    ],
+    "simple_code": [
+      "coordinator_scope_check",
+      "implementation_and_applicable_test_code",
+      "integration",
+      "independent_review_and_applicable_browser_test",
+      "technical_acceptance",
+      "documentation",
+      "delivery"
+    ],
+    "simple_read_only": ["coordinator_answer"]
+  },
+  "adaptive_router": {
+    "mode": "balanced",
+    "balanced_roles": ["ui_ux", "implementation", "test_code", "documentation"],
+    "baseline": "references/v4/workflow.yaml",
+    "registry": "references/model-registry.json"
+  }
+}

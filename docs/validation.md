@@ -1,5 +1,116 @@
 # Coding Flow validation
 
+## Policy 5 shadow
+
+On December 7, 2026 the working tree based on `851249e` passed **67 offline tests** on macOS with Python 3.15.2. Before implementation the v2.1.0 checkout passed 33. The tests use synthetic provider observations, Task histories and a bounded local transport double. No model turn is needed to reproduce them.
+
+| Check | Observed result |
+| --- | --- |
+| Version isolation | Archived Policy 4 YAML and all six referenced base procedures matched the original Git blobs byte for byte. The parsed active native role, route, scheduling and speed tables matched Policy 4. Archive links resolve in the base and work layouts. |
+| Router CLI, 12 tests | R1/R2 can suggest Sol medium/high while keeping effective Sol xhigh. Unclassified difficult work keeps effective Astra xhigh and holds its recommendation. Pin or binding drift holds. A prior Dispatch delegates to the existing recovery procedure. Optional draft deferral leaves its writer active. |
+| Quota, 9 tests | Separate applicable Codex buckets and Claude windows retain the highest observed utilization and earliest expiry. Wrong binding, reset, missing data and contradictory windows return unknown. A full window alone retains the primary design role. |
+| Local resource and adapter fixtures, 13 tests | Both tags' headroom/GPU boundaries, stale and unknown metrics, changed model digest, company data exclusion, occupied lock, pressure while running and native writer binding were exercised. Malformed or truncated output was rejected. Timeout, lost response and killed fixture owner left the next request quarantined. No HTTP inference client is enabled. |
+| Package layout and operator example | The existing archive writer packaged the working base files into a temporary 45-file archive. After extraction elsewhere the CLI produced effective xhigh and recommended medium. The shell example in the router reference also ran successfully. The release packager reads committed files. |
+| Independent review | A separate code review reproduced three issues. After correction, a fresh reviewer verified six public-CLI cases covering missing/unknown difficult risk, both orders of duplicate writer flags, and resource evidence either just inside or exactly at expiry. All three findings were resolved in that scope. |
+
+Reproduce the full suite with `python3 -B -m unittest discover -s tests -v`. For a single stage add `-p test_quota_observation.py`, `-p test_local_draft.py` or `-p test_adaptive_route.py` to that command. The [operator example](../skills/coding-flow/references/adaptive-router.md#reproduce-an-offline-comparison) exercises the installed entry.
+
+The machine reported Apple M4 Max, 38,654,705,664 physical bytes and Ollama 0.40.21. Read-only loopback inventory returned the following variants and zero loaded models at the time. Both entries reported `safetensors` and `nvfp4`. The [current registry](../skills/coding-flow/references/model-registry.json) pins the Qwen digest.
+
+| Tag | Digest prefix | Stored bytes |
+| --- | --- | ---: |
+| `mimo-v2.6:9b` | `0af2fcf0cdba` | 8,711,267,221 |
+| `qwen3.5:4b-mlx` | `61aa3858e9d3` | 3,973,305,013 |
+
+The on-demand sampler returned unknown for required resource fields in the test sandbox. Admission stayed closed. The offline suite used synthetic quota observations.
+
+### Native shadow Run and M4 preflight
+
+On December 7, 2026, Orca 1.4.293 ran a personal shadow fixture in a disposable folder. The original checkout and the copy used in `run_481dbb4371c5` produced the same policy and registry digests. The coordinator saved advisory JSON before assignment using real Run and Task bindings. Replaying the saved inputs reproduced the decision IDs and all CLI output fields.
+
+| Task | Effective and provider-observed | Shadow recommendation | Native evidence |
+| --- | --- | --- | --- |
+| R1 implementation | Sol 6.2 xhigh | Sol 6.2 medium | `task_8a152976db99`, `ctx_1fa8d455e84a` |
+| Frozen fixture review | Fresh Astra 6.2 xhigh | Astra 6.2 xhigh | `task_c469c4ce425b`, `ctx_629d0466339c` |
+| Documentation | Sol 6.2 medium | Sol 6.2 medium | `task_db261c98e87f`, `ctx_d403e79b387e` |
+
+The fixture reached technical acceptance with a passing review from a separate provider session. All three Tasks settled successfully and all three decisions reported quota `unknown`. This Run measured assignment and recording. Model performance, account-window savings and company-workflow execution remain unmeasured.
+
+The first Ollama preflight reported zero loaded models. A 60-second no-inference baseline sampled macOS memory pressure 13 times and saw `warning` throughout. Swap remained at 4193.94 MiB during that interval. A synthetic SHA-256 workload run once per second returned p50 9.24 ms and p95 12.26 ms over 61 samples. The normal-pressure gate deferred inference at that preflight.
+
+### Sequential Ollama smoke comparison
+
+A later process check captured both models simultaneously resident at 32K context with memory pressure at `warning`. The Ollama runners were the two largest per-process memory footprints observed, at approximately 8.2 GiB and 3.8 GiB. Several Chrome helpers were also among the largest processes. Once both Ollama models were unloaded, pressure returned to `normal` while Chrome processes remained active. The original warning was also observed when Ollama had no loaded models, so the earlier pressure cannot be attributed to these runners alone.
+
+Two standalone Ollama requests used the same synthetic incident-log handoff, 8192 observed context tokens, a 512-token output limit, and `keep_alive: 0`. Each completed response covered all five factual criteria and used the requested JSON shape. Qwen produced the requested Korean draft. MiMo answered in English. Model response time includes load and generation as reported by Ollama.
+
+| Tag | Response time | Peak observable runner size from `/api/ps` | Pressure and swap-out | Synthetic CPU p95, before → during |
+| --- | ---: | ---: | --- | ---: |
+| `qwen3.5:4b-mlx` | 3.82 s | 3.84 GiB | Normal, 0 MiB increase | 12.31 → 8.47 ms (13 → 4 samples) |
+| `mimo-v2.6:9b` | 5.47 s | 8.22 GiB | Normal, 0 MiB increase | 11.61 → 9.60 ms (13 → 6 samples) |
+
+The first MiMo request was canceled after an inventory probe timed out during loading. The server recorded HTTP 499 for that request. On the completed retry, inventory was sampled independently of host pressure so a transient inventory timeout could not interrupt the host measurements. The final inventory was empty and pressure was normal. This single-input trial gives no reliable estimate of application latency or general draft quality. Policy 5 remained in `shadow` with `balanced` and both local auto-routing candidates disabled.
+
+### Expanded Korean sample with Chrome running
+
+The M4 Max ran three Korean log summaries and three Korean document drafts using synthetic inputs. The evaluator scored Korean prose, JSON shape and five predeclared facts per case independently. Chrome remained open. Each request started at normal memory pressure with an empty Ollama inventory, used `keep_alive: 0`, and was canceled if memory pressure reached `warning`.
+
+| Model | Completed at the evaluated context | Korean | Log facts | Document facts |
+| --- | --- | --- | --- | --- |
+| `qwen3.5:4b-mlx` | 6 of 6 at 4K | 6/6 | 14/15 | 10/15 |
+| `mimo-v2.6:9b` | 0 completed in three starts at 8K, 4K and 2K | Unscored | Unscored | Unscored |
+
+Qwen returned valid JSON in all six answers. The drafts omitted an operating deadline and misread a 02:00 maintenance window and 02:30 update as afternoon times. One release note added a support contact absent from the input. Qwen's Ollama response time had a median of 1.99 seconds. The largest sampled runner size was 3.84 GiB. All six requests stayed at normal pressure with zero observed swap-out increases.
+
+The three MiMo starts tested the same first log sample. Each reached `warning` before a draft completed. Swap usage stayed flat in the 8K and 4K attempts until cancellation. At 2K the swap-out counter rose by 89.94 MiB through the trigger sample. The earlier successful MiMo smoke response used a separate input and load interval.
+
+The local plan was narrowed to human-reviewed Qwen log summaries at 4K. The router requires a planned human review before evaluating local admission, and the fixture requires the same confirmation in the request and its approval. MiMo, local documentation drafts and local test-code drafts are outside the allowlist. Policy 5 used `shadow` at this stage, with `balanced` and automated Ollama inference disabled. All 69 offline tests passed after the scope change. The relocated skill produced the new registry pin, and replay with the earlier live Run pin returned `checkpoint_policy_binding`. [Manual procedure and admission rules](../skills/coding-flow/references/local-runtime.md)
+
+### Role-specific Shadow recommendations
+
+On December 7, 2026, the checkout passed **81 offline tests**, including 18 router tests and seven candidate-evidence tests. Reproduce with `python3 -B -m unittest discover -s tests -q`. [Role matrix](../skills/coding-flow/references/role-model-routing.md) · [Candidate evidence](../skills/coding-flow/references/candidate-evidence.md)
+
+| Check | Observed result |
+| --- | --- |
+| Before and after replay | A bounded R2 CRUD fixture kept effective Sol 6.2 xhigh. Its recommendation changed from high to medium. The archived package reproduced the previous personal and work pins. The new package returned `checkpoint_policy_binding` for those old pins. The native workflow and the Browser QA, Opus fallback, and local-draft helpers matched the original files byte for byte. |
+| Router and review | Synthetic cases covered model/effort capability gates, quota-gated Opus fallback, escalation by risk, and the separation of actual assignment from advisory output. A separate reviewer verified that nine typed inputs without a classified risk held their recommendation while preserving the effective route. Candidate review used validated, candidate-bound implementation records and rejected missing scope, unsupported effort, and conflicting session records. |
+| Candidate and validation provenance | Temporary Git repositories covered clean and dirty candidates, stale receipts, checked working bytes hidden from `git status`, both paths of a staged rename, and two worktrees with the same fingerprint. Clean CI required the exact commit. CLI receipts from the sibling worktree stayed unverified. |
+| Architecture view | Offline HTML and geometry checks passed. Desktop and narrow Chromium renders completed. The desktop render was inspected for the effective routing, Shadow matrix, and local evaluation sections. |
+
+`balanced` and automated Ollama inference remain disabled. Manual local use remains limited to human-reviewed Qwen log summaries.
+
+### Native Run with the role-specific Shadow matrix
+
+On December 7, 2026, Orca 1.4.293 ran `run_9f816f7e68f3` in a disposable local folder with the personal Policy 5 package `2.2.0-dev.2`. The package policy and registry digests matched the checkout. An Astra 6.2 xhigh Coordinator verified its session before creating the Run. The fixture was a synthetic in-memory card create/update API with one approved source file and three existing tests.
+
+| Task | Shadow recommendation recorded before Dispatch | Effective route and requested model/effort | Orca launch receipt | Codex turn metadata | Task · Dispatch |
+| --- | --- | --- | --- | --- | --- |
+| Bounded R2 CRUD, `crud_api` | Sol 6.2 medium | Sol 6.2 xhigh | Sol 6.2 xhigh | Sol 6.2 xhigh | `task_8742fb9ff89e` · `ctx_b0940e0ea2fb` |
+| Frozen candidate review, `candidate_review` | Fresh Astra 6.2 high | Fresh Astra 6.2 xhigh | Astra 6.2 xhigh | Astra 6.2 xhigh, separate provider session | `task_a4d11410f9a9` · `ctx_7b6a5b89bfd5` |
+| Documentation control, no task type | Sol 6.2 medium | Sol 6.2 medium | Sol 6.2 medium | Sol 6.2 medium | `task_0f9d793282d2` · `ctx_a76911a142cc` |
+
+The Coordinator saved all three Shadow inputs and decisions with native Run and Task bindings before launch. Replay reproduced all output fields and decision IDs. Each decision was valid at its Dispatch and recorded `mutates_state: false` and quota `unknown`. The implementation recommendation recorded `task_type_shadow`. The review recorded `review_model_shadow` using the writer's provider-observed Sol 6.2 xhigh session and the accepted file path that survived in the frozen candidate. The local account catalog listed the advisory Astra effort. Provider metadata verified execution at the effective efforts shown in the table. The provider service tier was unverified.
+
+The three tests failed as expected before the patch and passed afterward. The test file was byte-identical. A read-only reviewer checked the same two frozen file hashes, reran all three tests, and reported PASS from a provider session distinct from the Coordinator and implementer. The Coordinator rehashed the candidate and accepted it before documentation. All three Tasks succeeded with one Dispatch each. This folder fixture used file hashes and exercised no Git or CI capture. Browser QA, fallback, quota savings, and quality at the advisory efforts were outside this Run. In `2.2.0-dev.2`, a separate offline `balanced` input returned `checkpoint_policy_binding` with a held effective route. The live Run stayed in `shadow` throughout.
+
+### Balanced first assignments
+
+On December 7, 2026, `2.2.0-dev.3` made `balanced` the default for new Policy 5 Runs and kept explicit `shadow` support. All **85 offline tests** passed, including 22 router tests. Reproduce with `python3 -B -m unittest discover -s tests -q`.
+
+| Check | Observed result |
+| --- | --- |
+| First assignment and mode pins | The router returned Sol medium for a typed, bounded R2 CRUD fixture in balanced. Explicit Shadow with the same capability returned Sol xhigh as the effective route. Missing or mismatched mode bindings, and the prior Shadow package's pins, checkpointed. The prior package snapshot reproduced the base pins. |
+| Roles and recovery | Fixtures covered the typed role matrix, provider approval and destination checks, actual-route quota attribution, first starts versus recovery, review and Browser QA, and required Astra escalation. Automatic local inference was disabled. |
+| Local installation | Replaced the previously installed skill with `2.2.0-dev.3` and retained the prior package. Orca 1.4.293 discovered the installed skill. Its pins and full balanced and shadow fixture outputs matched the checkout. |
+
+This rollout used offline routing fixtures. Actual balanced Dispatch behavior, model quality and account consumption remain open for the user's live trial. [Model routing and evidence fields](../skills/coding-flow/references/adaptive-router.md)
+
+### Single-skill package
+
+`v3.0.0` distributes one Coding Flow skill. The router checkpoints retired variant inputs and preserves support for legacy personal envelopes. The default packaging command produces the base ZIP, the identical `.skill` archive and the checksum manifest. Balanced and explicit Shadow select the same respective routes as before for the bounded CRUD fixture. [Router](../skills/coding-flow/references/adaptive-router.md)
+
+All **74 offline tests** passed with `python3 -B -m unittest discover -s tests -q`. The candidate release archive contains 49 files under `coding-flow/`. Its extracted pins matched the checkout and the global installation. Orca and the local skills installer each listed only Coding Flow from this project. The 4K manual log-summary scope, fresh independent review and Browser QA procedures remain in effect.
+
 ## Policy 4 Browser QA PoC
 
 On December 6, 2026, two independent subscription sessions exercised the same two local Selection Pad builds with Playwright CLI 0.1.22 and installed Chrome. The control uses the previous synthetic fixture. The defect changes the selection cap from three to four. HTTP response fingerprints and the actual browser URL identified the builds. Each session started with fresh, nonpersistent browser state and checked initial state, click progression, the cap, reset, keyboard activation and a 390 × 740 viewport. The coordinator inspected all four viewport captures.
@@ -25,19 +136,11 @@ On December 6, 2026, a verified Codex Astra 6.2 xhigh session on Orca 1.4.291 st
 | Same-Task recovery | PASS. A separate Sonnet Dispatch reported a controlled model-unavailable condition. After confirming its exit and reserving one retry, Astra started a fresh Codex GPT-6.1 Sol high Dispatch with the native predecessor link. Sol passed the same browser checks in a separate session. The recovery Task had exactly two Dispatches. |
 | Policy 3 resume | PASS. The original owner returned to a seeded policy 3 Run in the same workspace and completed its existing read-only checkpoint. The archived browser procedure matched the v2.0.1 tag. |
 
-The native test used a local synthetic fixture and a test-only denial. It did not exercise an actual provider limit, company Gemini Web or AGY browser execution. The resume check covered a seeded compatibility Run.
+The native test used a local synthetic fixture and a test-only denial. Actual provider limits and AGY browser execution were outside this test. The resume check covered a seeded compatibility Run.
 
-## Workflow policy 3 with and without Gemini Web
+## Workflow policy 3 local acceptance
 
-On December 4, 2026, two local Orca Runs independently implemented and verified the same disposable Selection Pad fixture. Both kept their original Astra xhigh coordinator, exercised a fresh Astra high design assignment after a verified Opus spend denial and user approval, and finished with a Korean README written by Sol medium using `write-me`.
-
-| Path | Observed result |
-| --- | --- |
-| Base workflow | Zero Gemini Web requests. Sol xhigh implemented the feature. Seven Node tests, a fresh Astra xhigh review, and agy Hydrogen click checks in isolated Chrome passed. |
-| Work workflow | Three separate company Chrome conversations produced design findings, a Neon Low frontend patch, and a final code `PASS` after clarification. Sol xhigh applied the patch. Six persistent Node tests, a separate supplemental run of seven checks, and the independent Astra xhigh review passed. |
-| Work browser test | agy Hydrogen Medium made 34 isolated Chrome tool calls independently of Gemini Web. Clicks and actual keyboard input verified the cap, Reset reachability, and activation after reset. Forced event delivery and no-op text writes were verified in Node. |
-
-Gemini Web automation prepared and verified the packets and relayed the results into Orca. The work trial used manual Send in the signed-in company Chrome profile. An early submission returned `1211` and other attempts left the prompt pending or restored the draft. The trial did not establish the cause. Chrome reported one resource 404 with an unidentified request URL in the work fixture. Screen-reader speech was not measured.
+On December 4, 2026, a local base Orca Run implemented and verified a disposable Selection Pad fixture. The original Astra xhigh coordinator assigned fresh Astra high design after a verified Opus spend denial and user approval. Sol xhigh implemented the feature. Seven Node tests, a fresh Astra xhigh independent review and agy Hydrogen click checks in isolated Chrome passed. Sol medium wrote the Korean README using `write-me`. Screen-reader speech was outside this trial.
 
 ## Workflow policy 2 on Orca 1.4.287
 
@@ -125,6 +228,4 @@ shasum -a 256 coding-flow.zip coding-flow.skill
 unzip -l coding-flow.zip
 ```
 
-To reproduce the v2.1.0 or v2.0.1 base downloads, check out the matching tag and run `python3 scripts/package.py --base-only`. The packager reads the committed base skill tree and writes the downloads and manifest to `dist/`.
-
-The v2.0.0 release also includes `coding-flow-work-bundle.zip` with sibling `coding-flow/` and `coding-flow-for-work/` directories. Use its manifest's `archives` to verify the ZIP and `work_bundle_files` to verify its contents. To reproduce those downloads, check out `v2.0.0` and run `python3 scripts/package.py`.
+To package the current revision, run `python3 scripts/package.py`. It reads the committed `skills/coding-flow/` tree and writes the downloads and manifest to `dist/`. To reproduce v2.1.0 or v2.0.1, check out the matching tag and run its `python3 scripts/package.py --base-only` command.

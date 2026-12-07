@@ -1,28 +1,31 @@
 # Changelog
 
+## v3.0.0 — 2026-12-07
+
+- Compare native Task assignments with advisory recommendations using scoped subscription windows and host resource evidence. Pin the policy and registry for each Run.
+- Apply eligible typed UI/UX, implementation, test-code and documentation routes in new balanced Runs. Explicit Shadow Runs retain the Policy 4 effective route. Record the baseline, recommendation and effective assignment.
+- Recommend an independent reviewer using the verified implementation model. Check that Git and CI evidence refers to the same candidate before technical acceptance.
+- Distribute a single Coding Flow skill and checkpoint requests for retired variants.
+- Bundle the base Policy 4 entry. Preserve isolated writers and the single same-Task recovery budget.
+- Limit the local plan to human-reviewed Qwen log summaries at 4K. Automated Ollama inference remains disabled. [Verification](docs/validation.md#expanded-korean-sample-with-chrome-running)
+
 ## v2.1.0 — 2026-12-06
 
 - New Runs use policy 4. Sonnet 5.5 high runs Browser QA with Playwright CLI. A confirmed scoped denial can route the same Task to GPT-6.1 Sol high.
 - Keep Standard speed unless the current task explicitly requests Fast and the native session can use it within the existing subscription.
-- Preserve policy 3's original browser procedure for resumption, including the work entry that uses it. New work Runs keep the existing Gemini Web stages alongside independent Playwright QA.
+- Preserve policy 3's original browser procedure for resumption.
 - Check candidate, provider and browser evidence before technical acceptance. Recover on the original Task with the existing one-retry budget. [Native Orca verification](docs/validation.md#policy-4-native-orca-acceptance)
 
 ## v2.0.1 — 2026-12-06
 
 - Align the policy 3 reference documents with a fresh, read-only Astra xhigh review and an Opus fallback for design.
 - Give policy 2 its own bundled review, scheduling and fallback references so earlier Runs can resume on their recorded policy.
-- Remove company Gemini Web instructions and the unused configuration key from the base skill. Publish the base ZIP, identical `.skill` file and checksum manifest.
+- Publish the base ZIP, identical `.skill` file and checksum manifest.
 
 ## v2.0.0 — 2026-12-04
 
-- Both skills ship in the same release. Install `coding-flow` by itself or add `coding-flow-for-work` alongside it. The release includes the existing base downloads and a ZIP containing both skills.
 - New Runs use policy 3. Astra xhigh coordinates, Opus 5.5 plans with a scoped Astra fallback, and changes route to Sol or Astra by type. A fresh Astra reviews the integrated candidate. agy Hydrogen tests browser-facing behavior, and Sol medium writes the final document with `write-me` for Korean.
-- The work variant uses separate company Chrome conversations for Gemini Web design review, Neon frontend patches, and code cross-review. Sol checks and applies the patches locally. Base Runs omit Gemini Web.
-- Both local Orca fixtures reached final acceptance. The work fixture exercised desktop handoff for manual Gemini Web submission and verified agy click and keyboard behavior separately. [Validation and limitations](docs/validation.md#workflow-policy-3-with-and-without-gemini-web)
-
-## 2026-12-04 — Optional work skill
-
-- `npx skills add soom-kang/coding-flow` now offers `coding-flow-for-work` (1.0.3). Select both names on a fresh install or add the work skill alongside an installed `coding-flow` using policy 2. The work variant adds separate design and code reviews in company Gemini Web.
+- The local base Orca fixture reached final acceptance with seven tests, a fresh independent review and browser checks. [Validation and limitations](docs/validation.md#workflow-policy-3-local-acceptance)
 
 ## v1.0.0 — 2026-12-03
 
