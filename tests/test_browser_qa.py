@@ -11,7 +11,6 @@ import unittest
 
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 BASE = SKILLS / "coding-flow"
-WORK = SKILLS / "coding-flow-for-work"
 SCRIPT = BASE / "scripts" / "browser_qa.py"
 SPEC = spec_from_file_location("browser_qa", SCRIPT)
 QA = module_from_spec(SPEC)
@@ -191,7 +190,7 @@ class BrowserEvidenceTests(unittest.TestCase):
 
 
 class PolicyCompatibilityTests(unittest.TestCase):
-    def test_active_and_legacy_paths_with_work_web_stages(self):
+    def test_active_and_legacy_paths(self):
         self.assertIn("version: 4", (BASE / "workflow.yaml").read_text())
         self.assertNotIn("agy", (BASE / "workflow.yaml").read_text())
         self.assertIn("executor: playwright-cli", (BASE / "workflow.yaml").read_text())
@@ -200,12 +199,6 @@ class PolicyCompatibilityTests(unittest.TestCase):
             self.assertTrue((archive / "entry.md").is_file())
             self.assertIn(f"version: {version}", (archive / "workflow.yaml").read_text())
         self.assertIn("executor: agy", (BASE / "references/v3/workflow.yaml").read_text())
-        work = (WORK / "SKILL.md").read_text()
-        for stage in ("Gemini Web", "Neon", "policy 4", "Playwright", "references/v2/entry.md"):
-            self.assertIn(stage, work)
-        archive = (WORK / "references/v2/entry.md").read_text()
-        self.assertIn("agy Hydrogen", archive)
-        self.assertIn("coding-flow/references/v3/workflow.yaml", archive)
 
 
 if __name__ == "__main__":

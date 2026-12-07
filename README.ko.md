@@ -4,7 +4,7 @@
 
 # Coding Flow
 
-Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정하고, 통합한 코드를 검증한 뒤 같은 채팅에서 코드와 문서를 전달합니다. 기본 스킬은 로컬에서 실행하며, 업무용에는 회사 Gemini Web 단계가 추가됩니다.
+Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정하고, 통합한 코드를 검증한 뒤 같은 채팅에서 코드와 문서를 전달합니다.
 
 ## 설치와 첫 실행
 
@@ -14,15 +14,7 @@ Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정�
    npx skills add soom-kang/coding-flow --global --skill coding-flow --agent codex claude-code
    ```
 
-   회사 Gemini Web에서 설계 검토, Neon 프런트엔드 작성, 코드 교차 검토를 진행하려면 두 스킬을 같은 범위에 설치하세요.
-
-   ```sh
-   npx skills add soom-kang/coding-flow --global --skill coding-flow coding-flow-for-work --agent codex claude-code
-   ```
-
-   새 업무용 Run을 시작할 때는 두 스킬을 같은 리비전에서 설치하세요. 업무용 진입점은 Run을 열기 전에 같은 설치 범위의 기본 정책을 확인합니다. 선택 목록은 `npx skills add soom-kang/coding-flow --list`로 확인하세요.
-
-   이 명령은 기본 브랜치인 `main`에서 설치합니다. 기본 스킬을 이번 버전으로 고정하려면 `soom-kang/coding-flow@v2.1.0`을 지정하세요. 한 프로젝트에서만 사용하려면 해당 디렉터리에서 `--global`을 빼고 실행합니다. 파일로 설치할 때는 최신 릴리스에서 `coding-flow.zip`과 `package-manifest.json`을 받으세요. 업무용 번들은 [v2.0.0 릴리스](https://github.com/soom-kang/coding-flow/releases/tag/v2.0.0)에서 받을 수 있습니다. [최신 정식 릴리스](https://github.com/soom-kang/coding-flow/releases/latest) · [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
+   이 버전을 설치하려면 설치 명령에서 저장소 대신 `https://github.com/soom-kang/coding-flow/tree/v2.1.0/skills/coding-flow`을 지정하세요. 한 프로젝트에만 설치하려면 `--global`을 빼세요. 파일 설치에는 해당 릴리스의 `coding-flow.zip`과 `package-manifest.json`을 사용하세요. [다운로드 검증 방법](docs/validation.md#verify-a-release-download)
 
 2. Orca에서 작업할 프로젝트를 열고 **Codex Astra 6.2** 채팅의 추론 강도를 **`xhigh`**로 설정합니다. 실행에는 Orca의 orchestration 스킬과 CLI, 모델 이용 가능 여부를 확인하는 Python 3, 각 역할에 필요한 모델 접근 권한이 필요합니다.
 
@@ -34,10 +26,6 @@ Orca의 Astra에게 작업을 맡기면 Task 성격에 맞춰 모델을 배정�
    ```
 
 범위가 좁고 해결 방법이 분명하면 Astra가 계획을 바로 확정할 수 있습니다. 해당하는 구현, 코드 리뷰, 브라우저 테스트와 딜리버리는 이어서 진행합니다.
-
-업무용은 `$coding-flow-for-work`로 호출합니다. 회사 Chrome의 별도 대화에서 설계 검토, 프런트엔드 작성, 코드 교차 검토를 진행합니다. 그중 프런트엔드 작성은 화면을 수정할 때 실행하며, Sol이 결과를 Orca 작업공간에 반영합니다. [업무용 워크플로](skills/coding-flow-for-work/SKILL.md)
-
-브라우저를 제어할 수 있는 데스크톱 세션을 로그인된 회사 Chrome 프로필에 연결해 두면 질문 준비·전송, 완료 응답 확인, Orca 전달을 이어서 처리할 수 있습니다. v2.0.0 검증에서는 필요한 답변을 받기 위해 사용자가 직접 전송 버튼을 눌렀습니다. 생성이 지연되거나 초안으로 돌아오면 기존 대화부터 확인하고, 필요한 경우 전송 단계만 사용자에게 넘깁니다. [Gemini Web 실행 절차](skills/coding-flow-for-work/references/web-review.md)
 
 ## 단계별 역할
 

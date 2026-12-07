@@ -25,19 +25,11 @@ On December 6, 2026, a verified Codex Astra 6.2 xhigh session on Orca 1.4.291 st
 | Same-Task recovery | PASS. A separate Sonnet Dispatch reported a controlled model-unavailable condition. After confirming its exit and reserving one retry, Astra started a fresh Codex GPT-6.1 Sol high Dispatch with the native predecessor link. Sol passed the same browser checks in a separate session. The recovery Task had exactly two Dispatches. |
 | Policy 3 resume | PASS. The original owner returned to a seeded policy 3 Run in the same workspace and completed its existing read-only checkpoint. The archived browser procedure matched the v2.0.1 tag. |
 
-The native test used a local synthetic fixture and a test-only denial. It did not exercise an actual provider limit, company Gemini Web or AGY browser execution. The resume check covered a seeded compatibility Run.
+The native test used a local synthetic fixture and a test-only denial. It did not exercise an actual provider limit or AGY browser execution. The resume check covered a seeded compatibility Run.
 
-## Workflow policy 3 with and without Gemini Web
+## Workflow policy 3 local acceptance
 
-On December 4, 2026, two local Orca Runs independently implemented and verified the same disposable Selection Pad fixture. Both kept their original Astra xhigh coordinator, exercised a fresh Astra high design assignment after a verified Opus spend denial and user approval, and finished with a Korean README written by Sol medium using `write-me`.
-
-| Path | Observed result |
-| --- | --- |
-| Base workflow | Zero Gemini Web requests. Sol xhigh implemented the feature. Seven Node tests, a fresh Astra xhigh review, and agy Hydrogen click checks in isolated Chrome passed. |
-| Work workflow | Three separate company Chrome conversations produced design findings, a Neon Low frontend patch, and a final code `PASS` after clarification. Sol xhigh applied the patch. Six persistent Node tests, a separate supplemental run of seven checks, and the independent Astra xhigh review passed. |
-| Work browser test | agy Hydrogen Medium made 34 isolated Chrome tool calls independently of Gemini Web. Clicks and actual keyboard input verified the cap, Reset reachability, and activation after reset. Forced event delivery and no-op text writes were verified in Node. |
-
-Gemini Web automation prepared and verified the packets and relayed the results into Orca. The work trial used manual Send in the signed-in company Chrome profile. An early submission returned `1211` and other attempts left the prompt pending or restored the draft. The trial did not establish the cause. Chrome reported one resource 404 with an unidentified request URL in the work fixture. Screen-reader speech was not measured.
+On December 4, 2026, a local base Orca Run implemented and verified a disposable Selection Pad fixture. The original Astra xhigh coordinator assigned fresh Astra high design after a verified Opus spend denial and user approval. Sol xhigh implemented the feature. Seven Node tests, a fresh Astra xhigh independent review and agy Hydrogen click checks in isolated Chrome passed. Sol medium wrote the Korean README using `write-me`. Screen-reader speech was outside this trial.
 
 ## Workflow policy 2 on Orca 1.4.287
 
@@ -125,6 +117,4 @@ shasum -a 256 coding-flow.zip coding-flow.skill
 unzip -l coding-flow.zip
 ```
 
-To reproduce the v2.1.0 or v2.0.1 base downloads, check out the matching tag and run `python3 scripts/package.py --base-only`. The packager reads the committed base skill tree and writes the downloads and manifest to `dist/`.
-
-The v2.0.0 release also includes `coding-flow-work-bundle.zip` with sibling `coding-flow/` and `coding-flow-for-work/` directories. Use its manifest's `archives` to verify the ZIP and `work_bundle_files` to verify its contents. To reproduce those downloads, check out `v2.0.0` and run `python3 scripts/package.py`.
+To package the current revision, run `python3 scripts/package.py`. It reads the committed `skills/coding-flow/` tree and writes the downloads and manifest to `dist/`. To reproduce v2.1.0 or v2.0.1, check out the matching tag and run its `python3 scripts/package.py --base-only` command.
