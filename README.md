@@ -4,7 +4,7 @@
 
 # Coding Flow
 
-Give one coding request to an Astra coordinator in Orca. Astra assigns native Tasks by change type, verifies the integrated candidate and returns code and documents in the original chat.
+Give one coding request to Astra 6.3 in Orca. It sizes the request as S, M or L and starts only the sessions that tier needs. Codex builds each write scope in one session; Claude cross-reviews the diff.
 
 ## Install and start
 
@@ -14,48 +14,43 @@ Give one coding request to an Astra coordinator in Orca. Astra assigns native Ta
    npx skills add ./skills --global --skill coding-flow --agent codex claude-code
    ```
 
-   To install the published v3.0.0 package, replace `./skills` with `https://github.com/soom-kang/coding-flow/tree/v3.0.0/skills/coding-flow`. For a project-only install, run the command in the target project and omit `--global`. For offline installation, use the bundle and checksum manifest from the matching release. [Verifying a download](docs/validation.md#verify-a-release-download)
+   For a project-only install, run the command in the target project and omit `--global`. For offline installation, use the bundle and checksum manifest from the matching release. [Verifying a download](docs/validation.md#verify-a-release-download)
 
-2. Open the target project in Orca. Start a **Codex Astra 6.2** chat and select **`xhigh`**. The workflow uses Orca's orchestration skill and CLI, a local Python 3 interpreter for the availability check, and provider access for the roles you run.
+2. Open the target project in Orca. Start a **Codex Astra 6.3** (`gpt-6.3-astra`) chat and select **`high`**. `xhigh` is accepted but spends more. The workflow uses Orca's orchestration skill and CLI, Python 3, and provider access for the roles you run.
 
-3. Invoke the skill explicitly. In Codex, use `$coding-flow`. In an Orca chat configured to route plain-text flow commands, you can also use `/coding-flow`.
+3. In Codex, ask with `$coding-flow`. Orca chats that map plain-text commands to skills also accept `/coding-flow`.
 
    ```text
-   $coding-flow Fix the CLI so a blank label returns a validation error.
-   Keep valid labels working and test both cases through the CLI.
+   $coding-flow Return a validation error for an empty CLI label.
+   Keep valid labels unchanged and test both cases from the CLI.
    ```
 
-For bounded changes with a known solution, Astra can accept the plan inline. The applicable implementation, review, browser test and delivery steps still run.
+## Tiers
 
-## Who does what
+| Tier | Use when | Route | LLM sessions |
+| --- | --- | --- | --- |
+| S | Known fix, one write scope, existing deterministic check | Sol medium builds and tests; Astra accepts on check evidence | 1 |
+| M | One feature, new tests, or changed browser behavior | Sol high builds → Sonnet high reviews the diff (Playwright when the browser changes) | 2 |
+| L | Several write scopes, unclear design, or a critical type | Opus high designs (several scopes or unclear design only) → parallel builds → integrate → Sonnet reviews | 3+ |
 
-| Stage | Model and effort | Result |
-| --- | --- | --- |
-| Run and technical acceptance | Codex Astra 6.2 · xhigh | Assigns Tasks and accepts the exact tested candidate. |
-| Planning and architecture | Claude Opus 5.5 · high or xhigh | Defines contracts and acceptance checks. A verified denial can route design to a fresh Astra at the same effort. |
-| UI/UX | Astra baseline; approved Sonnet high for UI design in balanced | Defines behavior, screen states and accessibility for UI changes. |
-| Implementation | Sol or Astra, selected by the approved task type and risk | Normal bounded work may use Sol medium. High-impact structural and operations work requires Astra xhigh. |
-| Test code | Sol high baseline; typed balanced route when eligible | Adds or updates applicable tests. |
-| Independent review | Fresh Astra xhigh | Reviews the frozen integrated candidate. |
-| Browser QA | Fresh Sonnet 5.5 high · Playwright CLI | Exercises changed browser behavior on the frozen candidate. A verified denial can route the same QA Task to fresh GPT-6.1 Sol high. |
-| Documentation | Sol medium baseline; typed balanced route when eligible | Writes or updates the delivery document, using `write-me` for Korean. |
+Structural refactors, auth/billing/permissions, Kubernetes operations, data migrations and concurrency are always L. Astra 6.3 xhigh builds them, and Astra 6.3 high (Opus high when Astra wrote the code) adds a second review.
 
-[Task routing](skills/coding-flow/references/task-routing.md) · [Browser tests](skills/coding-flow/references/browser-test.md) · [Final documentation](skills/coding-flow/references/delivery-v3.md)
+Review findings go back to the same build session, and re-review reads only the delta. After two fix rounds the conductor asks the user. Documentation runs only on request (Sol medium, `write-me` for Korean). No role runs at `max`, `ultra` or `persistent`.
 
-For Browser QA, use an approved local Playwright CLI and browser on the Orca execution host. Check their versions and permissions before assigning QA. The project-owned CLI is sufficient when it supports the needed commands. Use the existing Claude Code or Codex subscription. Standard speed is the default. Fast requires an explicit request in the current task prompt and verified support within the subscription.
+## How it saves tokens
 
-[Role model table](skills/coding-flow/references/role-model-routing.md) · [Candidate evidence](skills/coding-flow/references/candidate-evidence.md)
+- **Decisions only.** [`scripts/flow.py`](skills/coding-flow/scripts/flow.py) keeps Run state, computes minimum tiers and role routes, renders packets, runs checks, fingerprints candidates and gates acceptance. Astra reads its output and decides tier and acceptance.
+- **One exploration.** `flow.py context` writes a Context pack with the objective, criteria, checks, instruction files and repository map. Every worker reads it first.
+- **Diff review.** `flow.py candidate` fingerprints the candidate by its Git tree hash and writes `candidate.diff`, plus `delta.diff` for fix rounds, without touching the real index.
 
-## Working in one Run
+Run records and evidence live under `.git/coding-flow/runs/<run>/`, outside the candidate.
 
-Each Task has one active implementer. Independent writes can run in parallel in separate Orca worktrees with matching inputs and disjoint write scopes. Dependencies, overlapping changes and shared-folder writes run in order.
+## Rules
 
-To resume, return to the original coordinator with the Run ID. An unknown launch response requires checking the existing Dispatch before starting again. Once the failure cause is resolved and worker exit is confirmed, Astra checks the existing output and reserves at most one automatic retry on the same Task. If Orca returned the Task to `ready`, Astra starts a new Dispatch on it. An eligible `failed` or `blocked` Task uses `--retry-of`. If a required provider is unavailable, the coordinator records the blocker. Pushes and deployments require the user's explicit approval for the destination.
+One writer per Task. Parallel writes need separate Orca worktrees and disjoint write scopes. Up to three workers run at once, with one automatic retry per Task. Sending code to another provider needs recorded approval of the data and destination. Local edits and tests do not authorize commits, pushes or deployments; pushes and deployments need explicit approval with their destination.
 
-New Runs from this checkout default to **Policy 5 balanced**. A bounded CRUD Task can launch Sol medium when the capability is verified. A cross-provider route needs explicit approval for the Task's data and destination. Ask for `shadow` when starting a new Run to keep the Policy 4 native assignment and record the recommendation alongside it. Each Run pins the selected mode and digests. The required fresh Astra xhigh review, Browser QA, Orca recovery and manual-only Qwen log-summary plan retain their procedures. Inspect `baseline_route`, `recommendation`, `effective_route` and the actual provider turn receipt when comparing launches. [Router and offline example](skills/coding-flow/references/adaptive-router.md) · [Local resource criteria](skills/coding-flow/references/local-runtime.md)
+## Resuming older Runs
 
-Resume with the original owner and workspace using the recorded [Policy 1](skills/coding-flow/references/v1/entry.md), [Policy 2](skills/coding-flow/references/v2/entry.md), [Policy 3](skills/coding-flow/references/v3/entry.md) or [Policy 4](skills/coding-flow/references/v4/entry.md) entry. New Runs can explicitly select Policy 4. The published v2.1.0 base download contains Policy 4.
+4.0.0 contains only policy 6. Finish a Run recorded with policy 1-5 on the package tag that created it, installed for that project only. [Legacy resume](skills/coding-flow/references/legacy.md)
 
-If you used an earlier `codex-flow` or `roleflow`, keep its original entry and role files for unfinished Runs. [Scheduling details](skills/coding-flow/references/scheduling.md) · [Review and recovery](skills/coding-flow/references/review-recovery.md)
-
-[Model settings](skills/coding-flow/workflow.yaml) · [Validation and limitations](docs/validation.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+[SKILL.md](skills/coding-flow/SKILL.md) · [Workflow](skills/coding-flow/workflow.yaml) · [Conductor loop](skills/coding-flow/references/conductor.md) · [Packets](skills/coding-flow/references/packets.md) · [Review and QA](skills/coding-flow/references/review-qa.md) · [Design proposal (Korean)](docs/proposals/coding-flow-lean/README.md) · [Validation](docs/validation.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)

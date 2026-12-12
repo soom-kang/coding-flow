@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lean Coding Flow · 등급별 라우팅</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); min-height: 100vh; padding: 3rem 2rem; display: flex; align-items: center; justify-content: center; }
+    .frame { width: 100%; max-width: 1000px; min-width: 0; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.75rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.75rem, 3vw + 1rem, 2rem); line-height: 1.1; font-weight: 400; letter-spacing: -0.02em; margin-bottom: 1.75rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .diagram-container:focus-visible { outline: 2px solid var(--color-muted); outline-offset: 4px; }
+    svg { display: block; width: 100%; min-width: 1000px; }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <p class="eyebrow">Flowchart · coding-flow lean</p>
+    <h1>등급별 라우팅: 작업 크기만큼만 쓴다</h1>
+    <div class="diagram-container" role="region" aria-label="등급별 라우팅 흐름도" tabindex="0">
+      <svg viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tier-routing-title tier-routing-desc">
+        <title id="tier-routing-title">Lean Coding Flow 등급별 라우팅</title>
+        <desc id="tier-routing-desc">요청을 S, M, L 등급으로 나눠 S는 자동 체크만, M과 L은 Sonnet 교차 리뷰를 거쳐 사용자 확인으로 가는 흐름.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <!-- Arrows first -->
+        <line x1="500" y1="72" x2="500" y2="104" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 380 152 H 218 Q 210 152 210 160 V 248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="500" y1="200" x2="500" y2="248" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 620 152 H 782 Q 790 152 790 160 V 248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="790" y1="304" x2="790" y2="344" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="500" y1="304" x2="500" y2="440" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 790 400 V 460 Q 790 468 782 468 H 590" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 210 304 V 556 Q 210 564 218 564 H 420" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="500" y1="496" x2="500" y2="536" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 410 476 H 372 Q 364 476 364 468 V 284 Q 364 276 372 276 H 410" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="280" y="132" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="292" y="141" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">S</text>
+        <rect x="508" y="216" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="520" y="225" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">M</text>
+        <rect x="696" y="132" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="708" y="141" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">L</text>
+        <rect x="508" y="364" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="540" y="373" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">DIFF</text>
+        <rect x="218" y="420" width="96" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="266" y="429" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">CHECKS PASS</text>
+        <rect x="508" y="510" width="40" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="528" y="519" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">PASS</text>
+        <rect x="292" y="364" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="324" y="373" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">FIX ≤ 2</text>
+
+        <!-- Start -->
+        <rect x="420" y="24" width="160" height="48" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="500" y="52" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">사용자 요청</text>
+
+        <!-- Triage diamond -->
+        <polygon points="500,104 620,152 500,200 380,152" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="500" y="150" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">작업 등급?</text>
+        <text x="500" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Astra high · 1 call</text>
+
+        <!-- S -->
+        <rect x="120" y="248" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="210" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">S · 한 세션 처리</text>
+        <text x="210" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Sol medium · impl+test</text>
+
+        <!-- M -->
+        <rect x="410" y="248" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="500" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">M · 구현 + 테스트</text>
+        <text x="500" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Sol high · 1 session</text>
+
+        <!-- L design -->
+        <rect x="700" y="248" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="790" y="272" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">L · Opus 설계</text>
+        <text x="790" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">plan.md · task split</text>
+
+        <!-- L build -->
+        <rect x="700" y="344" width="180" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="790" y="368" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">L · 병렬 구현</text>
+        <text x="790" y="386" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Sol high / Astra xhigh</text>
+
+        <!-- Review (focal) -->
+        <rect x="410" y="440" width="180" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="500" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">교차 리뷰 + QA</text>
+        <text x="500" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Sonnet high · diff only</text>
+
+        <!-- Done -->
+        <rect x="420" y="536" width="160" height="56" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="500" y="560" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', sans-serif" text-anchor="middle">사용자 확인</text>
+        <text x="500" y="576" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">push needs approval</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="612" x2="960" y2="612" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="40" y="628" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="72" y="638" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">시작 / 끝</text>
+        <rect x="200" y="628" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="232" y="638" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">작업 세션</text>
+        <polygon points="372,634 384,628 396,634 384,640" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="408" y="638" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">판단</text>
+        <line x1="500" y1="634" x2="528" y2="634" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+        <text x="540" y="638" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">같은 빌드 세션으로 수정 반환</text>
+        <line x1="760" y1="634" x2="788" y2="634" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="800" y="638" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">기본 경로 (M)</text>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>

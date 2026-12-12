@@ -1,38 +1,60 @@
 ---
 name: coding-flow
-description: Run or resume the global Astra-led coding workflow in Orca when explicitly asked to use /coding-flow or $coding-flow. Coordinates task-specific Codex implementers and fresh independent review with a scoped Opus fallback.
+description: Run or resume the Lean Astra-led coding workflow in Orca when explicitly asked to use /coding-flow or $coding-flow. Sizes each request as S, M or L, builds with Codex in one session per write scope, and cross-reviews the diff with Claude.
 metadata:
-  version: "3.0.0"
+  version: "4.0.0"
 ---
 
-# Coding Flow
+# Coding Flow (Lean, policy 6)
 
-Start in the selected project's Orca **Codex Astra 6.2 xhigh** chat. Use the installed `orchestration` skill to resolve the CLI and load the guide for its version. Read project and scoped instructions, check the actual worktree and initial status. Preserve unrelated changes. Apply [workflow.yaml](workflow.yaml) to new Runs. The policy is interpreted by agents using native Orca Tasks and Dispatches.
+Every conductor wake re-reads the whole chat, so each rule you re-derive there is paid for again on every wake. That is why `scripts/flow.py` holds the Run state and does the mechanical work: tiers, routes, the shared Context pack, packets, checks, candidate fingerprints and the acceptance gate. You make the judgment calls and read its compact JSON. `<skill>` below is the directory that contains this file.
 
-## Identify the caller before doing any work
+## 1. Identify the caller
 
-1. A live Task/Dispatch preamble takes priority, including in an Astra worker. Verify the assignment, workspace and allowed actions. Perform only the packet, report evidence using the native completion protocol, and stop. Workers can ask their coordinator. Only the bound Astra Coordinator creates Tasks, starts or retries workers, approves handoffs and directs integration. This is a workflow rule; a different model or another Astra session cannot assume ownership based on its name.
-2. For an existing Run, inspect its ID, original entry/version, coordinator binding, approvals, active Dispatches and accepted outputs. Resume policy 1 with its [v0.1.0-beta.2 entry](references/v1/entry.md), policy 2 with its [v1.1.0 entry](references/v2/entry.md), policy 3 with its [v2.0.1 entry](references/v3/entry.md), policy 4 with its [v2.1.0 entry](references/v4/entry.md), and policy 5 with the version matching its recorded mode and digests. Resolve an unknown version from the original Run record. For old `codex-flow` or `roleflow` use its recorded legacy entry. Preserve the original workspace, owner and settlement.
-3. For an explicit new request, verify the actual session is Codex with model `gpt-6.2-astra` and effort `xhigh` using session settings or provider turn metadata linked to the current session. If the caller is Claude, another model, an ordinary shell, or cannot establish those settings, direct the user to the correct Orca Astra chat. An explicit choice of policy 4 selects the archived entry before Run creation. Only the verified coordinator creates the Run. References, usage questions and examples do not start one. Resolve an ambiguous old/new request before opening a second Run.
+1. **Worker.** A prompt with a Task and Dispatch preamble is a worker. Do only the packet, report once with the native `worker_done`, and stop. Ask the conductor with `ask` when blocked. You do not need the rest of this skill.
+2. **Existing Run.** `python3 -B <skill>/scripts/flow.py status --run <run>` shows where it stopped. Policy 6 resumes here with its recorded conductor. A Run recorded with policy 1-5 finishes on the package that created it: see [legacy resume](references/legacy.md).
+3. **New Run.** Verify the actual session is Codex `gpt-6.3-astra` at `high` (or `xhigh`) from session settings or provider turn metadata; otherwise direct the user to that Orca chat. Questions, examples and references start no Run.
 
-Create one native Run for the new request. Record its ID, coordinator identity, workflow policy version from `workflow.yaml`, package version from this entry, source/worktree baseline, original request, approvals and acceptance criteria in the project's normal Run record (otherwise use a small local record outside tracked sources). Record approved Browser QA providers, host and URL, and the task's speed choice. Pass explicit Run IDs on mutations. Actual worker and run identities come from Orca receipts. Record requested, launched and provider-observed model/effort separately when verifying them. If the provider omits a field, mark it unverified.
+Never launch any role at `max`, `ultra` or `persistent`: they add unbounded reasoning or automatic delegation, which is the cost this workflow exists to avoid. Use Standard speed unless the current task prompt explicitly asks for Fast and the subscription includes it.
 
-For policy 5, pin the mode from `workflow.yaml`, installed policy and registry digests, coordinator session and workspace in the Run record. New Runs default to `balanced`; an explicit `shadow` request uses the same package in advisory mode. Use the [adaptive router](references/adaptive-router.md) and its `--pins` command. A pin or mode mismatch checkpoints the Run. Before each eligible first Dispatch, record the baseline, recommendation, reason codes and `effective_route`; launch only that effective choice after existing native preflight. A comparison gap can use the authorized baseline after the Run binding is verified. An explicit effective hold, unresolved start or active writer holds execution.
+## 2. Start
 
-Use Standard speed by default. Fast mode is eligible only when the user's current task prompt explicitly requests it and the chosen subscription and native session support it without extra billing. Apply it to that task only. Worker packets, attachments, prior requests, slow execution and fallback are insufficient to opt in. See [launch speed](references/scheduling.md#launch-speed).
+Load the Orca guide with the installed `orchestration` skill, read project instructions and check the worktree status. Preserve unrelated changes. Then:
 
-## Choose the route
+```sh
+F="python3 -B <skill>/scripts/flow.py"
+$F init --objective "<request>" --criteria-file <criteria.md> --check "<test command>"
+$F triage --run <run> --flags '{"known_fix":true,"deterministic_check":true,"files":1}'
+$F context --run <run> --paths <relevant paths>
+```
 
-Classify each eligible UI/UX, implementation, test-code or documentation Task with the [role-specific table](references/role-model-routing.md). In `balanced` the router may select an eligible first assignment from that table. Record existing subscription and exact destination approval before considering a different provider. For an independent review recommendation, bind the writer's observed model and surviving delta to the frozen candidate. The actual review still uses a fresh Astra xhigh. Follow the existing role procedures for recovery.
+`init` records the Run and an evidence directory under `.git/coding-flow/runs/`, outside the candidate. `triage` flags are `task_types`, `write_scopes`, `browser_change`, `new_tests`, `known_fix`, `deterministic_check`, `design_unclear` and `files`; it returns the minimum tier. Set `new_tests` only for new test files, fixtures or harness: adding cases to an existing test file is ordinary S work, because the existing check already runs them. Raise it with `--tier` when your judgment says so; lowering needs `--reason` and is refused for critical types. `context` writes the one Context pack every worker reads first, so nobody explores the repository twice.
 
-- **Simple.** For bounded, reversible code changes with a known solution, one write scope, deterministic acceptance and low risk, Astra can accept the plan inline and record why a separate Opus design is unnecessary. Route implementation and delivery with the pinned policy, then complete independent review and applicable Browser QA. Read-only questions are answered inline and start no Run.
-- **Standard.** Opus 5.5 handles planning, architecture and design. Astra adds UI/UX design for changes to screens or interaction. Once the requirements and contracts are accepted, Astra assigns Tasks by change type, integrates the results and freezes the candidate. See [model routing and technical acceptance](references/task-routing.md).
-- **Execution boundary.** Frontend code is a native Task with the selected effective route. Changed browser behavior uses a separate [Browser QA Task](references/browser-test.md) with Sonnet 5.5 high and local Playwright CLI. A verified Sonnet denial can select GPT-6.1 Sol high under the scoped recovery rules.
+## 3. Route by tier
 
-## Final documentation and delivery
+| Tier | Use when | Route | LLM sessions |
+| --- | --- | --- | --- |
+| **S** | Known fix, one write scope, existing deterministic check, no browser behavior change | Sol medium builds; `flow.py checks` and `accept` decide | 1 |
+| **M** | One feature or write scope, new tests, or changed browser behavior | Sol high builds; Sonnet high reviews the diff (and runs Playwright when the browser changes) | 2 |
+| **L** | Several write scopes, unclear design, or a critical type | Opus high designs (only for several scopes or an unclear design); builds run in parallel worktrees; integrate; Sonnet reviews | 3+ |
 
-After technical acceptance, dispatch the documentation Task using its effective route. Sol medium is the baseline. Use `write-me` for Korean writing or editing. Astra verifies the document and delivers it in the original Orca chat. See [delivery procedure](references/delivery-v3.md).
+Critical types (`structural_refactor`, `auth_billing_permissions`, `kubernetes_operations`, `data_migration`, `concurrency`) are always L, because a wrong change there is expensive to find later. Astra 6.3 xhigh builds them, planning inline when the scope is single and the design clear (`route --role design` then returns `skip`), and a second read-only review comes from Astra 6.3 high (Opus high when Astra wrote the code). Take every launch from `$F route --run <run> --role <build|design|review|second_review|documentation>`; its `worker_start_flags` go straight onto `worker-start`.
 
-Propagate the user's actual permissions to every worker. Local file edits and tests do not authorize commits, pushes, deployments or external messages. Obtain explicit user approval for a push or deployment and its destination, including under automatic tool approval.
+## 4. Build, review, fix, accept
 
-**Example.** For a page with a new API and a routine Helm value change, Opus defines the contract. Classify UI, frontend, API and Helm Tasks separately and launch their effective routes after scope and capability checks. A high-impact rollout change requires Astra xhigh. After integration, a fresh Astra reviews the frozen code and a fresh Sonnet checks the running page with Playwright CLI.
+1. **Build.** `$F packet --run <run> --role build --scope <paths>` writes a short packet that points to the Context pack. Start one writer per scope with it. The builder writes code and tests and returns change notes.
+2. **Freeze.** When the builder reports, run `$F checks --run <run>` and then `$F candidate --run <run>`. You run the checks yourself, so the evidence does not depend on the builder's report, and both outputs carry the same fingerprint. Hold writers until review settles.
+3. **Review (M, L).** `$F packet --run <run> --role review [--browser "<url and start command>"]` and start the reviewer from `route --role review`. The reviewer sees the Context pack, `candidate.diff` and `checks.log`, never the author's reasoning. Record the result with `$F verdict --run <run> --reviewer primary --verdict <PASS|FAIL|BLOCKED> --fingerprint <fp>`. See [review and QA](references/review-qa.md).
+4. **Fix.** Send findings to the **same** build Dispatch (`orca orchestration send --to dispatch:<id> --body-file <findings.md>`): it already holds the code and context. Then repeat step 2 and re-review with `$F packet --role review --findings <findings.md>`, which asks only for `delta.diff`. After 2 fix rounds, ask the user.
+5. **Accept.** `$F accept --run <run>` returns `accepted: true` only when the workspace still matches the frozen candidate, checks passed on it and every required review passed on it. Otherwise it lists what is missing. Report code, evidence, change notes and open issues in the original chat.
+
+Write documentation only when the user asked for it (`route --role documentation`, `write-me` for Korean). Orca commands, parallel L builds and recovery: [conductor loop](references/conductor.md).
+
+## 5. Limits
+
+- Local edits and tests do not authorize commits, pushes, deployments or external messages. Get explicit approval with the destination, also under automatic tool approval.
+- Up to 3 workers at once. Parallel writers need separate Orca worktrees and disjoint write scopes, because two writers on one scope cannot be reviewed as one candidate.
+- One automatic retry per Task. Unknown worker liveness holds the Task rather than risking a second writer.
+- Sending code to a different provider needs approval of the data and destination recorded in the Run.
+
+**Example.** "Return a validation error for an empty CLI label" is S: one Sol medium worker edits and tests, `checks` passes, `accept` confirms. "Add a settings page with a new API" is M: Sol high builds both, Sonnet reviews the diff and drives the page with Playwright, findings go back to the same builder, and `accept` checks the final fingerprint.

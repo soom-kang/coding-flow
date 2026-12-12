@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.0.0 — 2026-12-12
+
+Policy 6 (Lean). New Runs size each request and start only the sessions it needs.
+
+- Astra 6.3 (`gpt-6.3-astra`) at high conducts the Run. Critical-type builds use Astra 6.3 xhigh, and design and review fall back to Astra 6.3 high on a confirmed denial. No role runs at `max`, `ultra` or `persistent`.
+- S, M and L tiers replace the fixed nine-stage route. S builds with Sol medium and accepts on check evidence; M builds with Sol high and gets a Sonnet high diff review; L adds parallel builds, and Opus design only when there are several write scopes or the design is unclear.
+- `scripts/flow.py` keeps Run state outside the candidate, computes minimum tiers and routes, writes one shared Context pack, renders worker packets, runs the recorded checks, fingerprints candidates by Git tree hash with `candidate.diff` and `delta.diff`, and gates acceptance on matching checks and review verdicts.
+- Review findings return to the same build Dispatch, re-review reads only the delta, and fixes stop after two rounds. Browser QA runs in the review session. Documentation runs only on request.
+- Breaking: policy 1-5 references, the adaptive router, Browser QA and evidence helpers are removed from the package. Finish older Runs on their original tag. [Legacy resume](skills/coding-flow/references/legacy.md)
+- In a dry-run comparison with v3.0.0 on two requests, the conductor planned 1 instead of 3 worker sessions for a bounded fix and used about 13% fewer planning tokens. Verified with unit tests on temporary Git repositories. No live Orca Run of policy 6 yet. [Validation](docs/validation.md#policy-6-lean)
+
 ## v3.0.0 — 2026-12-07
 
 - Compare native Task assignments with advisory recommendations using scoped subscription windows and host resource evidence. Pin the policy and registry for each Run.

@@ -1,5 +1,13 @@
 # Coding Flow validation
 
+## Policy 6 Lean
+
+Package 4.0.0 was checked with `python3 -B -m unittest discover -s tests -v` (10 tests) on temporary Git repositories. The tests cover Run creation outside the worktree, tier minimums and overrides, Astra 6.3 routes and forbidden efforts, Context pack secret filtering, candidate fingerprints with delta diffs that leave the real index untouched, rendered packets, checks bound to the fingerprint, the acceptance gate, and the release package.
+
+A dry-run comparison with the v3.0.0 skill (Sonnet as conductor, no Orca commands, two requests) planned 1 instead of 3 worker sessions for an empty-label fix and 4 sessions in both versions for a billing-permission refactor. Planning used 72,476 tokens on average against 83,574 (about 13% fewer). It led to two changes: `new_tests` no longer counts cases added to an existing test file, and a single-scope critical change with a clear design skips the Opus design session.
+
+Not yet verified: a live Orca Run of policy 6, Sonnet diff review quality compared with the previous fresh Astra xhigh review, and the actual token and time savings. Measure these from provider per-turn token counts on matching tasks before relying on a savings figure.
+
 ## Policy 5 shadow
 
 On December 7, 2026 the working tree based on `851249e` passed **67 offline tests** on macOS with Python 3.15.2. Before implementation the v2.1.0 checkout passed 33. The tests use synthetic provider observations, Task histories and a bounded local transport double. No model turn is needed to reproduce them.

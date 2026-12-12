@@ -1,6 +1,6 @@
 interface:
   display_name: "Coding Flow"
-  short_description: "Astra-led Orca coding with task routing and independent review"
+  short_description: "Lean Astra 6.3 Orca coding sized by tier with cross-provider diff review"
   default_prompt: "Use $coding-flow in the selected Orca project for this coding task."
 policy:
   allow_implicit_invocation: false
