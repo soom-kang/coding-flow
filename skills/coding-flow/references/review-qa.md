@@ -2,15 +2,15 @@
 
 ## Independence
 
-The reviewer is a fresh session from a different model family than the writer: Claude Sonnet 5.5 high for Codex-written code. A second provider rarely shares the writer's blind spots, and reading a diff instead of the whole candidate keeps the input small. Record the reviewer's Dispatch and provider session, and confirm they differ from every writer's.
+Verify each reviewer against all writers, designers, the coordinator and the other reviewer by provider session and Dispatch. Check approval for the exact evidence and destination before dispatch. For Critical, HOLD if Sonnet or Opus is unavailable or unapproved. For ordinary review or design only, allow approved fresh Astra high with `--fallback` and an observed `fallback` of `transfer_denied` before transfer, or `usage_limit_reached`, `spend_limit_reached`, `model_unavailable` with the original `denied_dispatch`. Record reduced independence. Generic 429s, warnings, policy refusal and uncertain liveness do not qualify.
 
-Before sending code to Claude, confirm the Run records approval for that data and destination. Without it, use the Codex fallback reviewer from `flow.py route --role review --fallback` and note the reduced independence.
+After verifying host metadata use [observe start](conductor.md) with the review role, e.g. `{"role":"review","dispatch":"d2","session":"s2","model":"claude-sonnet-5-5","effort":"high","approval":"a2","fingerprint":"<tree>"}`. Keep the candidate frozen. For Critical use a separate `second_review` Dispatch. In parallel mode register both before collecting results. Wait for both or confirmed interruption before fixing.
 
 ## What the reviewer checks
 
 1. Correctness against each criterion in the Context pack.
 2. Regressions in code the diff touches or calls.
-3. Tests: do they prove the criteria, and did they run on this fingerprint?
+3. Compare tests to the original criteria and baseline. Reject weakened expectations, disabled cases or fixture changes that hide a regression. Verify execution on this fingerprint. Inline M always requires a separate reviewer.
 4. Security and data handling in the changed lines.
 
 Findings need a location and an expected behavior. Style preferences are not findings unless the project instructions require them.
@@ -29,10 +29,10 @@ playwright-cli -s="$QA_SESSION" close
 
 Use an approved local or test URL, a unique session name and synthetic test data. Confirm the served build matches the fingerprint (build ID or response check) before recording observations. Exercise the changed scenarios: clicks, forms, navigation, empty and error states, keyboard and narrow widths where relevant. Report expected and observed behavior per check with evidence paths. If the browser cannot start, report `BLOCKED` with the reason; the conductor records it and does not accept browser criteria.
 
-## Critical types
+## Verdict
 
-Critical-type candidates get a second read-only review from `flow.py route --role second_review --writer <writer-model>`. Record it with `flow.py verdict --reviewer second`; both verdicts must be `PASS` on the same fingerprint.
+```sh
+flow verdict --run "$R" --reviewer primary --dispatch d2 --session s2 --fingerprint <tree> --evidence <receipt-id> --verdict PASS
+```
 
-## Acceptance
-
-`flow.py accept` passes only when the workspace still matches the frozen candidate, `flow.py checks` passed on it, and each required review recorded `PASS` on it with `flow.py verdict`. A finding the user explicitly waives is reported as waived; a change after review requires a new candidate and a delta re-review.
+Use actual IDs. For a primary browser PASS append `--qa <matching-playwright-receipt-id> --qa-until <unix-seconds>` from verified freshness policy. Otherwise use FAIL for a defect and BLOCKED for missing verification. Use `--reviewer second` for Opus. The command records completion and release. Recheck all open findings before a subsequent PASS. A replaced reviewer reads the full diff. A new check receipt invalidates prior votes.

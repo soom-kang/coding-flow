@@ -1,9 +1,9 @@
 {
   "name": "coding-flow",
-  "version": 6,
-  "mode": "lean",
+  "version": 7,
+  "mode": "adaptive-lean-plus",
   "conductor": {"agent": "codex", "model": "gpt-6.3-astra", "effort": "high", "accepted_efforts": ["high", "xhigh"]},
-  "forbidden_efforts": ["max", "ultra", "persistent"],
+  "forbidden_efforts": ["low", "max", "ultra", "persistent"],
   "tiers": {
     "S": {
       "route": ["build", "checks", "accept"],
@@ -16,17 +16,16 @@
       "review": "cross"
     },
     "L": {
-      "route": ["design", "build", "integrate", "checks", "review", "accept"],
+      "route": ["design_if_blocked", "build", "integrate_if_needed", "checks", "review", "accept"],
       "design": {"agent": "claude", "model": "claude-opus-5-5", "effort": "high"},
       "build": {"agent": "codex", "model": "gpt-6.2-sol", "effort": "high"},
       "review": "cross"
     }
   },
-  "critical_types": ["structural_refactor", "auth_billing_permissions", "kubernetes_operations", "data_migration", "concurrency"],
+  "critical_types": ["structural_refactor", "auth_billing_permissions", "kubernetes_operations", "data_migration", "concurrency", "data_loss", "privacy_exposure", "permission_boundary"],
   "critical": {
     "build": {"agent": "codex", "model": "gpt-6.3-astra", "effort": "xhigh"},
-    "second_review": {"agent": "codex", "model": "gpt-6.3-astra", "effort": "high"},
-    "second_review_if_astra_writer": {"agent": "claude", "model": "claude-opus-5-5", "effort": "high"}
+    "second_review": {"agent": "claude", "model": "claude-opus-5-5", "effort": "high"}
   },
   "reviewers": {
     "cross": {"agent": "claude", "model": "claude-sonnet-5-5", "effort": "high", "input": "diff_and_checks", "browser": "playwright-cli"},
@@ -35,13 +34,15 @@
   },
   "design_fallback": {"agent": "codex", "model": "gpt-6.3-astra", "effort": "high",
                       "triggers": ["usage_limit_reached", "spend_limit_reached", "model_unavailable"]},
-  "documentation": {"when": "user_requested", "agent": "codex", "model": "gpt-6.2-sol", "effort": "medium", "korean_skill": "write-me"},
+  "documentation": {"when": "user_requested", "session": "existing_writer", "korean_skill": "write-me"},
+  "experiments": ["astra_build", "inline_s", "inline_m", "parallel_review", "delta_review"],
+  "astra_build": {"agent": "codex", "model": "gpt-6.3-astra", "effort": "medium"},
   "limits": {
     "max_simultaneous_workers": 3,
-    "auto_retry_per_task": 1,
+    "recovery_per_task": 1,
     "fix_rounds": 2,
     "fix_channel": "same_build_dispatch",
-    "rereview_scope": "delta_since_last_review"
+    "rereview_scope": "full_by_default"
   },
   "speed": {"default": "standard", "fast": "explicit_current_task_request_only"}
 }

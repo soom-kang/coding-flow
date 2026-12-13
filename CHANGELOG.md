@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.1.0 — 2026-12-14
+
+- Support a private external evidence root and isolate snapshot objects from repository writes. Probe storage and sandboxed Orca access before P4 launches.
+- Policy 7 only. Pin owner, workspace, inputs, experiments and policy. Require approved scope, criterion coverage, verified actor observations and current checks before acceptance. Freeze before checks. Use `next` for a compact decision.
+- Keep delegated builds. Use Opus design only for a blocking decision. Require Sonnet and Opus for Critical review. Add opt-in Astra builds, parallel reviews and reviewer-specific deltas. Trusted single-user local Runs can opt into inline S and M separately with Astra builds. Both default off. Freeze records owner release. Suspect test changes require M review. Identity and exclusive access rely on operator verification.
+- Resume earlier Policy 7 candidates on their original package. The workflow digest and pinned inputs changed.
+- Make the repository map optional. Summarize sanitized JSONL offline. No live savings claim.
+
+## v4.0.1 — local Policy 6 patch
+
+Preserve tier floors and Critical routing, require the observed writer model for second review and independent Dispatch/session IDs on current candidates. Hold Critical review when Claude is unavailable.
+
 ## v4.0.0 — 2026-12-12
 
 Policy 6 (Lean). New Runs size each request and start only the sessions it needs.

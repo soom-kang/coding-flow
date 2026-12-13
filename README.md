@@ -2,7 +2,9 @@
 
 [English](README.md) · [한국어](README.ko.md)
 
-# Coding Flow
+# Coding Flow 4.1 · Adaptive Lean Plus
+
+v4.1.0 · Policy 7. Delegation remains the default. The live S/M comparison is incomplete. Check [sandbox access](docs/validation.md#sandbox-storage-and-access--2026-12-14) before launching in a restricted workspace.
 
 Give one coding request to Astra 6.3 in Orca. It sizes the request as S, M or L and starts only the sessions that tier needs. Codex builds each write scope in one session; Claude cross-reviews the diff.
 
@@ -16,7 +18,7 @@ Give one coding request to Astra 6.3 in Orca. It sizes the request as S, M or L 
 
    For a project-only install, run the command in the target project and omit `--global`. For offline installation, use the bundle and checksum manifest from the matching release. [Verifying a download](docs/validation.md#verify-a-release-download)
 
-2. Open the target project in Orca. Start a **Codex Astra 6.3** (`gpt-6.3-astra`) chat and select **`high`**. `xhigh` is accepted but spends more. The workflow uses Orca's orchestration skill and CLI, Python 3, and provider access for the roles you run.
+2. Open the target project in Orca. Start a **Codex Astra 6.3** (`gpt-6.3-astra`) chat and select **`high`**. `xhigh` is accepted but spends more. The workflow uses Orca's orchestration skill and CLI, Python 3.10+, and provider access for the roles you run.
 
 3. In Codex, ask with `$coding-flow`. Orca chats that map plain-text commands to skills also accept `/coding-flow`.
 
@@ -25,32 +27,25 @@ Give one coding request to Astra 6.3 in Orca. It sizes the request as S, M or L 
    Keep valid labels unchanged and test both cases from the CLI.
    ```
 
-## Tiers
+## Routing
 
-| Tier | Use when | Route | LLM sessions |
-| --- | --- | --- | --- |
-| S | Known fix, one write scope, existing deterministic check | Sol medium builds and tests; Astra accepts on check evidence | 1 |
-| M | One feature, new tests, or changed browser behavior | Sol high builds → Sonnet high reviews the diff (Playwright when the browser changes) | 2 |
-| L | Several write scopes, unclear design, or a critical type | Opus high designs (several scopes or unclear design only) → parallel builds → integrate → Sonnet reviews | 3+ |
+Host entry rules and session identity must agree before starting. HOLD on conflict. Default conductor is Astra 6.3 high. [Workflow](skills/coding-flow/workflow.yaml) owns the assignments.
 
-Structural refactors, auth/billing/permissions, Kubernetes operations, data migrations and concurrency are always L. Astra 6.3 xhigh builds them, and Astra 6.3 high (Opus high when Astra wrote the code) adds a second review.
+| Tier | When | Default with experiments off |
+| --- | --- | --- |
+| S | Known low-risk fix, one scope, up to three files, complete existing checks | Sol medium then checks |
+| M | Feature, new test file, UI behavior or verification gap | Sol high then Sonnet high review with Playwright for UI |
+| L | Several scopes, complex contract or open design | Sol high then Sonnet high review. Opus high designs only for a blocking technical decision |
+| Critical (L) | Permissions, billing, data loss, concurrency and other Critical types | Astra xhigh then independent Sonnet high and Opus high reviews |
 
-Review findings go back to the same build session, and re-review reads only the delta. After two fix rounds the conductor asks the user. Documentation runs only on request (Sol medium, `write-me` for Korean). No role runs at `max`, `ultra` or `persistent`.
+Default builds are delegated. [Trusted local experiments](skills/coding-flow/references/inline.md) can reuse the Astra conductor for S or M. Both flags default off. M retains independent review and required UI QA. Stop writes on risk expansion. Freeze after release and compare against the starting worktree. Verify approvals, checks, required reviews and QA on that candidate. At most two fix rounds.
 
-## How it saves tokens
+## Operation and evidence
 
-- **Decisions only.** [`scripts/flow.py`](skills/coding-flow/scripts/flow.py) keeps Run state, computes minimum tiers and role routes, renders packets, runs checks, fingerprints candidates and gates acceptance. Astra reads its output and decides tier and acceptance.
-- **One exploration.** `flow.py context` writes a Context pack with the objective, criteria, checks, instruction files and repository map. Every worker reads it first.
-- **Diff review.** `flow.py candidate` fingerprints the candidate by its Git tree hash and writes `candidate.diff`, plus `delta.diff` for fix rounds, without touching the real index.
+If Git metadata is read-only, use a [private external evidence directory](docs/validation.md#sandbox-storage-and-access--2026-12-14) and run `flow preflight` under the intended permissions before starting.
 
-Run records and evidence live under `.git/coding-flow/runs/<run>/`, outside the candidate.
+Follow [conductor commands](skills/coding-flow/references/conductor.md) and use `next` for a read-only decision. Verify identity, release and permissions at source. The local helper checks consistency of supplied observations. External transfers, commits, pushes and deployments need approval.
 
-## Rules
+[Local metrics](skills/coding-flow/references/metrics.md) summarize manually supplied observations. See [validation](docs/validation.md) for limitations. [Older Runs](skills/coding-flow/references/legacy.md) retain their owner and workspace. Policy 6 requires the verified v4.0.1 patch.
 
-One writer per Task. Parallel writes need separate Orca worktrees and disjoint write scopes. Up to three workers run at once, with one automatic retry per Task. Sending code to another provider needs recorded approval of the data and destination. Local edits and tests do not authorize commits, pushes or deployments; pushes and deployments need explicit approval with their destination.
-
-## Resuming older Runs
-
-4.0.0 contains only policy 6. Finish a Run recorded with policy 1-5 on the package tag that created it, installed for that project only. [Legacy resume](skills/coding-flow/references/legacy.md)
-
-[SKILL.md](skills/coding-flow/SKILL.md) · [Workflow](skills/coding-flow/workflow.yaml) · [Conductor loop](skills/coding-flow/references/conductor.md) · [Packets](skills/coding-flow/references/packets.md) · [Review and QA](skills/coding-flow/references/review-qa.md) · [Design proposal (Korean)](docs/proposals/coding-flow-lean/README.md) · [Validation](docs/validation.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+[SKILL.md](skills/coding-flow/SKILL.md) · [Workflow](skills/coding-flow/workflow.yaml) · [Conductor loop](skills/coding-flow/references/conductor.md) · [Packets](skills/coding-flow/references/packets.md) · [Review and QA](skills/coding-flow/references/review-qa.md) · [Validation](docs/validation.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)

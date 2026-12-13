@@ -1,5 +1,94 @@
 # Coding Flow validation
 
+## Sandbox storage and access · 2026-12-14
+
+For a restricted workspace, create a private directory outside Git worktrees on a volume available to the coordinator. Use its canonical absolute path, owner only (0700), without symlinks. Keep it for the lifetime of the Run. For a disposable fixture on macOS one option is:
+
+```sh
+CODING_FLOW_EVIDENCE_ROOT="$(mktemp -d /private/tmp/coding-flow.XXXXXXXX)" || exit 1
+export CODING_FLOW_EVIDENCE_ROOT
+python3 -B "$SKILL/scripts/flow.py" preflight --source-file src/label.py
+```
+
+Set `SKILL` to the absolute skill directory and use an existing permitted source path, or omit the source option. Repeat the export with the **same** root in later shells. Unset it for original Git-local Runs. The default remains the common Git directory under `coding-flow/runs`. No automatic migration, permission changes or fallback to shared storage. External state is namespaced by checkout and common Git directory. The root is pinned in the baseline. Keep evidence private, including temporary indexes, private Git objects, diffs, checks and packets. A deleted temporary directory cannot be used to resume.
+
+The local probe exercises lock creation, atomic replacement, a temporary index, object writes, readback and a diff. It creates no Run. The optional source probe opens the file without altering it and tests temporary file creation in its directory. Use only a trusted checkout. Normal Git filters and local configuration still apply. Use the helper for candidate diffs because snapshot objects reside with the Run. Existing repository objects are read through Git alternates.
+
+P4 uses the approved comparison's private `evidence` directory and the matching evaluation copy. The launcher must pass the returned `evidence_root` as `CODING_FLOW_EVIDENCE_ROOT` on every helper invocation. Before launch, the guard invokes the local Codex CLI sandbox in workspace-write mode for the storage probe and a scoped read-only Orca agent listing. Missing tools, stale copies, ambiguous workspaces and probe failures block launch. No provider prompts are sent. This approximates the worker profile and cannot prove live sender binding, dispatch rights, independent review access or permissions for arbitrary check commands.
+
+On the tested macOS host, workspace-write denied writes under both `.git` and `.git/objects`. The external storage smoke passed init, context, packet, snapshot, checks, accept and stale-candidate rejection with unchanged Git metadata. Orca guide reads succeeded but runtime access returned EPERM. `sandbox_orca_access_denied` requires an approved host permission path and a successful new probe before any evaluation. A successful unrestricted host query alone does not clear this gate.
+
+## P4 local evaluation guard · 2026-12-14
+
+The [P4 guard](../scripts/p4.py) is local evaluation tooling. Normal Runs still default to Standard. No CLI mode starts agents, changes speed or authorizes spending.
+
+Use a fresh private directory per approved comparison. Its children are `S-delegated`, `S-inline`, `M-inline` and `M-delegated`. **Only after explicit approval** the trusted operator records `p4-approval.json` in the parent, outside all workspaces. Its exact fields are `evaluation` (parent directory name), `approved` (true) and `service_tier` (standard or priority). No default, per-arm override or fallback. Keep the file and pin under operator control. They prevent accidental drift but cannot authenticate consent or resist local tampering.
+
+1. Run `python3 -B scripts/p4.py "$WORKSPACE"` for preflight. Require PREFLIGHT and an independent subscription check. Exit 2 means HOLD. On sandbox denial check only the read-only probe from an authorized host context. The approved launcher calls `pin_for_launch(root, expected)` after budget checks and before creating any arm's start marker. This exclusively creates or checks the shared `p4-tier.lock`. Never replace the pin or reuse an earlier attempt.
+2. Orca need not expose a speed flag. Verify the effective requested settings after startup. Before dispatch or writes, require `--mode observe` for each Astra coordinator and builder. Feed a trusted private JSON receipt on stdin with `log` (one provider JSONL path), `thread`, `start` (session launch Unix seconds) and `orca_id`. Include the already verified `coordinator_id` for a delegated builder. Bind IDs independently to the same approved workspace and receipt. Require OBSERVED, Astra 6.3 high and the pinned tier. Unknown settings, extra agents, ambiguous binding or changes require HOLD.
+3. Use `--mode verify` with the same binding after the initial turn. Require VERIFIED and reconcile usage before counting that session. Preserve separate host, writer, M review, subscription and acceptance evidence. Stop the comparison on any mismatch. A requested tier alone does not establish delivered speed. Withhold speed conclusions when actual processing differs or cannot be established.
+4. `--mode audit` reads historical evidence without requiring approval or contacting Orca. AUDIT never qualifies a session. Both offline modes consume only `log`, `thread` and `start`. Export numeric [metrics](../skills/coding-flow/references/metrics.md) with pseudonyms only. Multiple turns and other providers require separate evidence.
+
+The first coordinator recorded priority and stopped before a native Run. Historical replay reconciled seven responses and 214,722 tokens. It did not qualify as a comparison. Both positive tier paths were tested with synthetic data only.
+
+## Policy 7 Adaptive Lean Plus · 2026-12-13
+
+The 4.1.0 offline suite passed 49 tests. The live S/M comparison is incomplete. Baseline `0f57847` (4.0.0, policy 6) passed 10 tests. Reproduced the downgrade to S and acceptance with only a second PASS, ordinary build override, missing writer, Critical fallback and an unbound verdict. The 4.0.1 Policy 6 checkpoint passed 11 tests, including after applying its local patch to a clean archive of that revision. Version and actor arguments in existing tests changed with the contract. The 4.0.1 checkpoint was not tagged.
+
+### Offline regression
+
+Run `python3 -B -m unittest discover -s tests -v` from the root. The pre-inline suite passed 29 tests. Only synthetic identities, approvals, usage and QA references are used. The package unit test mocks HEAD. A separate working-tree smoke used `scripts/package.py`'s write_archive with the 11 skill files, extracted them, checked relative links, opened CLI help and executed the [metrics example](../skills/coding-flow/references/metrics.md). No installation or release.
+
+| Area | Evidence and boundary |
+| --- | --- |
+| R01–03, R05–08, R19–21 | Tier floor, direct overrides, control and opt-in builds, delegated UI, current QA, fallback limits, independent Critical reviews. R07 tests release and renewed approval with synthetic workers. |
+| R10–12, R15–16, R18 | Role and identity reuse, frozen candidate, dirty index/worktree and untracked files, command-side drift, environment ID, QA expiry, version/digest mismatch, sensitive marker and binary rejection, repeated read-only decisions. No network transport. Pattern screening cannot certify arbitrary input safe. |
+| R13–14 | A→C and B→C review bases, replacement reads, review barrier, overlapping writer scopes, destination drift, duplicate fix events, uncertain request, failed handoff, exit and fix budgets. Native request reconciliation, actual conflict resolution and partial application remain operator checks. No automatic integration. |
+| R17 | Cumulative reset, baseline, repeated turns, conflicting events, retries, blocked requests, zero denominator and unobserved usage. Synthetic events test arithmetic only. |
+| G1, R04, R09 | The [live gate](#g1-live-gate) did not pass. The original host gate remains unmet. The revised trusted-local policy below has separate offline coverage. |
+
+### G1 live gate
+
+2026-12-13 KST · Orca CLI and local app 1.4.309. After the earlier stopped-runtime check on 1.4.308, `orca open --environment local --json` confirmed the app was already running. Status showed ready and reachable. No worker launch, Run creation, approval change or model evaluation. This caller had no Orca sender terminal (`run-current` returned `no_active_sender_terminal`).
+
+Read-only sample from `orchestration run-list` (34 records). Six objectives matched coding-flow or coding flow, with 87 Tasks and 89 worker rows. None of those six had a populated coordinator handle at observation time. Separately inspected a bound Run with 11 workers and the metadata of two active workers. Only structural observations are recorded here. These are existing records, not Policy 7 trials.
+
+| Required proof | Result on the installed CLI surface | Observation |
+| --- | --- | --- |
+| Independent Run-to-Conductor writer binding | UNSUPPORTED | The 437-command registry exposed no orchestration writer registration or lookup. The bound Run's full record identified its coordinator but no writer assignment. The runtime advertised structured session resume writer admission. Its name alone cannot prove a Run-level assignment. |
+| Exclusive write authority and release while coordination continues | UNSUPPORTED | Full worker records expose Dispatch revocation and terminal resource release. Both a retained and a released worker had revocation timestamps. Neither observation establishes exclusive workspace authority. Worker release targets a settled worker terminal. |
+| Independent check origin | UNKNOWN | The bound Run's Task results were strings or absent. Worker projection evidence described durability, live status and observation time. No inspected record linked runner, command, candidate and exit status independently of the author. |
+
+Scope is the exposed local CLI contract. Other host integrations remain unverified. Recheck using `orca agent-context --json`, local status capabilities and full `orchestration run-show`, `task-list`, `worker-list` and `worker-show` records when a supported host interface becomes available. Those proofs remain necessary for independent host enforcement. The revised local experiment below assumes a trusted owner.
+
+### P4 trusted-local experiment
+
+[Inline procedure](../skills/coding-flow/references/inline.md). Owner observations and a tree-bound release replace independent host attestation only for explicitly trusted single-user workspaces. Local records and locks cannot prevent unauthorized writes or authenticate the operator. Check commands and scope are pinned. Run the final checks on each frozen candidate. M retains independent review, including test adequacy and applicable Playwright QA. Neither inline experiment is adopted by default.
+
+For S, declare only known production paths. Changes outside that list, common test/configuration paths or detected assertion edits require M review. This conservatively includes some harmless test additions. Unusual naming, semantic changes and external inputs require operator judgment. If in doubt use M or HOLD. Real provider trials remain pending.
+
+The full local suite passed 38 tests (29 existing and 9 new). New cases cover S freeze and drift, M identity and QA, fallback eligibility, Critical escalation and handoff, changing an existing test expectation, independent re-review after a fix, uncertain dispatch and external edits, embedded tests, and invalid release/duplicate starts. Before the guard, the changed-expectation fixture could pass with an incorrect result. Now freeze records M and HOLD, and the simulated reviewer can reject it.
+
+The working archive contained 12 files. Its extracted CLI ran both paths on temporary Git roots. The original empty-label test failed before the edit and passed afterward. M acceptance remained false until a distinct simulated reviewer returned PASS. No real host identity, AI review, browser session or provider usage was exercised. The default comparison reproduced tier, builder, effort and Context pack sizes for all nine version/case pairs. Timing and entry sizes below belong to the earlier run.
+
+### CLI dry run before P4
+
+Three synthetic requests, one sample per version and case. Fresh Git roots with 40 tracked Python files containing `value = 1`, named module0.py through module39.py. Measured four local CLI invocations with a monotonic clock (init, triage, route build, context with module0.py). Used one scope and the same file-existence check. Alternated version order by case. This measures startup and context only. It excludes execution, reviews, tooling waits, user time and later evidence recording.
+
+| Objective | Flags | All default builds | Context bytes 4.0.0 / 4.0.1 / 4.1 | CLI ms 4.0.0 / 4.0.1 / 4.1 |
+| --- | --- | --- | --- | --- |
+| empty-label | known_fix, deterministic_check, 1 file | S Sol medium | 1085 / 1085 / 534 | 604 / 591 / 563 |
+| filter-ui | browser_change, 2 files | M Sol high | 1083 / 1083 / 530 | 578 / 611 / 543 |
+| billing | auth_billing_permissions | L Astra xhigh | 1081 / 1081 / 526 | 608 / 579 / 607 |
+
+The entry shrank from 6,777 to 2,863 bytes. Entry plus conductor changed from 10,772 to 8,067 bytes. The average Context pack changed from 1,083 to 530 bytes when omitting the optional repository map. Inspecting the map separately can offset this reduction. The small timing sample cannot establish a performance difference. No estimate of provider tokens is inferred from bytes.
+
+### Live evidence and recovery
+
+Provider data, independent model review, live Playwright, hidden defect evaluation and quota impact are unmeasured. No experiment adopted. The helper trusts an authorized conductor to check native evidence. IDs and digests detect inconsistent input but do not authenticate the host. Only use trusted workspaces and approved check commands. Confirm dependency identifiers and source approvals externally. No receipt reuse, automatic promotion, medium conductor or medium review. Keep delegation and full sequential review by default.
+
+To reconstruct the local checkpoint use a clean disposable extraction of `git archive 0f57847`, apply the retained local `.eval/adaptive-lean-plus/v4.0.1.patch` by absolute path after `git apply --check`, then run the suite there. The patch is ignored by Git and must be retained separately until a verified release exists. Use it for new requests on rollback and Policy 6 resume only. Pin existing Policy 7 Runs to their originating build.
+
 ## Policy 6 Lean
 
 Package 4.0.0 was checked with `python3 -B -m unittest discover -s tests -v` (10 tests) on temporary Git repositories. The tests cover Run creation outside the worktree, tier minimums and overrides, Astra 6.3 routes and forbidden efforts, Context pack secret filtering, candidate fingerprints with delta diffs that leave the real index untouched, rendered packets, checks bound to the fingerprint, the acceptance gate, and the release package.
