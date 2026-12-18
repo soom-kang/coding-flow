@@ -2,7 +2,7 @@
 
 ## Policy 8 Adaptive Balanced Routing · 2026-12-18
 
-Offline validation of `4.2.0` (Policy 8) covers deterministic routing, scoped quota state, frozen decisions and launch intents, cumulative writers, partial-write preservation and continuation, optional support (`explore`, `capture`, `confirm_finding`), legacy Policy 7 HOLD rejection, and working-tree packaging.
+Offline validation of `4.2.0` (Policy 8) covers deterministic routing, scoped quota state, frozen decisions and launch intents, cumulative writers, partial-write preservation and continuation, the Run index with same-worktree acceptance guard and continuation rollback, optional support (`explore`, `capture`, `confirm_finding`), legacy Policy 7 HOLD rejection, and working-tree packaging.
 
 Run `python3 -B -m unittest discover -s tests -v` from the repository root (114 offline tests: 38 in `tests/test_flow.py`, 5 in `tests/test_metrics.py`, 8 in `tests/test_p4.py`, 1 in `tests/test_package.py`, and 62 across Policy 8 stage/regression/review-fix tests in `tests/test_policy8.py`). Working-tree archive smoke used `scripts/package.py`'s `write_archive` on the 12 files under `skills/coding-flow/`, extracted them into a temporary directory, verified `flow.py --help`, executed the [metrics example](../skills/coding-flow/references/metrics.md), and confirmed zero broken relative links.
 

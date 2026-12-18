@@ -1,6 +1,6 @@
 # Coding Flow 모델 구성 최적화 제안
 
-2026-12-17 KST · 제안, 미구현 · [설계 문서](../../superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md)에 반영한 모델 선택의 근거
+2026-12-17 KST 제안 · 2026-12-18 v4.2.0 구현 · [설계 문서](../../superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md)에 반영한 모델 선택의 근거
 
 ## 결론
 

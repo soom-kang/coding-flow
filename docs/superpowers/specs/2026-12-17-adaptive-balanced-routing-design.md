@@ -1,6 +1,6 @@
 # Coding Flow · Adaptive Balanced Routing
 
-2026-12-17 KST · 제안 Policy 8 · B 균형형 · 사용자 구현 결정, 미구현 · 기준 77c2ff6, v4.1.0 Policy 7 · 독립 검토와 모델 최적화 반영 개정
+2026-12-17 KST 설계 · 2026-12-18 v4.2.0 구현(d7f3b9b) · Policy 8 · B 균형형 · 기준 77c2ff6, v4.1.0 Policy 7 · 독립 검토와 모델 최적화 반영 개정
 
 작동 구조는 [아키텍처 다이어그램](../../proposals/adaptive-balanced-routing/architecture.html)을 참고한다. 규칙이 다르면 이 문서가 우선한다.
 
@@ -114,3 +114,17 @@ Neon의 리뷰 품질과 이 배정의 절감 효과는 측정하지 않은 채 
 - 새 Run을 만들 때 단일 정책 버전, 기본 또는 절약 구성, AGY 전송 승인, 후보 순서와 설정 hash를 고정한다. route와 observe는 같은 정책 snapshot과 배정별 decision_id를 사용한다.
 - 대기 중인 live Dispatch도 슬롯을 점유한다. 시작 전에 수정 가능한 작성자와 필수 검토자의 최대 동시 수를 계산한다. 필요하면 검토를 순차 실행한다. 독립 범위를 한 작성자가 순서대로 맡아도 안전한 경우에만 사전에 통합 배정한다. 그래도 3명을 초과하면 시작 전 HOLD한다. 슬롯 확보 목적으로 작성자를 종료하지 않는다.
 - 논리 Task는 최초 Run ID, 역할, 고정된 범위 ID로 구분한다. 승계한 Run도 최초 Run ID를 유지한다. 전체 후보 검토는 범위 ID로 candidate를 쓴다. 대체, 재동결, 재시작, 승계는 같은 복구 예산을 공유한다. Run ID와 native event ID로 중복을 판별하고 동일 ID의 내용이 다르면 HOLD한다.
+
+## 구현에서 더한 안전장치
+
+v4.2.0 구현과 다섯 차례의 독립 검토에서 다음 규칙을 더했다. 세부 동작은 [조정 명령](../../../skills/coding-flow/references/conductor.md)을 따른다.
+
+- **시작 범위 대조:** build 작성자의 시작 범위는 decide에서 고정한 범위 안이어야 한다. release 때 범위 밖 변경이 있으면 수용하지 않고 HOLD한다.
+- **시작 요청 대조:** worker-start 요청 ID를 decision에 기록한다. 미실행 확정은 기록된 요청 ID와 Orca 대조 결과로만 한다.
+- **Run 색인:** 모든 Policy 8 Run을 `<common>/coding-flow/run-index.json`에 기록한다. 미해결 작성 변경이나 확정되지 않은 build 시작 의도가 있으면 승계 없는 새 Run을 막는다. 작업 폴더, 저장소 위치, 증거 폴더 설정을 바꿔도 같다.
+- **같은 작업 폴더 검사:** 다른 미해결 Run이 있으면 candidate와 accept를 HOLD한다. 승계 init도 계보 밖에 미해결 Run이 있으면 HOLD한다.
+- **승계 순서:** 부모의 continued_by는 자식 Run과 색인 기록이 끝난 뒤 마지막에 쓴다. 중간에 실패하거나 중단되면 부모와 색인을 되돌린다.
+- **정리 명령:** 남은 잠금은 소유 프로세스 종료를 확인한 뒤 index-unlock으로 해제한다. 읽을 수 없는 색인 항목은 사용자 승인을 받아 index-resolve로 정리한다. 작업 폴더가 남아 있으면 기준 tree와 같을 때만 정리하며, 항목은 지우지 않고 정리 기록을 남긴다.
+- **운용 규칙:** 작업 폴더 하나에는 Run을 하나만 진행하고, 승계는 HOLD 메시지에 적힌 Run에만 한다.
+
+실제 Orca Run과 강제 종료(SIGKILL) 상황은 검증하지 않았다.

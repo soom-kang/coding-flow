@@ -33,7 +33,7 @@ In Orca, **Astra 6.3** assesses a coding request, pairs writers with independent
 
 ## Architecture
 
-[![Astra pairs each scope with an independent reviewer, records a frozen decision before worker-start, freezes the candidate tree, runs checks and collects required reviews.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+[![Astra pairs each scope with an independent reviewer, records a frozen decision before worker-start, freezes the candidate tree, runs checks, collects required reviews and holds unresolved writes recorded in the Run index.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
 
 - **Coordinate.** Astra applies the [workflow policy](skills/coding-flow/workflow.yaml), evaluates candidates read-only (`flow route`) and freezes a `decision_id` + launch intent (`flow decide`) before every `worker-start`. At most three workers run concurrently.
 - **Verify.** After the writer releases the scope, [flow.py](skills/coding-flow/scripts/flow.py) freezes the candidate's Git tree fingerprint and computes `candidate.diff` from `origin_tree`. No model may review its own changes (even at a different effort). Changes invalidate prior receipts.
@@ -66,9 +66,17 @@ The [conductor's](skills/coding-flow/references/conductor.md) `flow preflight` c
 
 | Status | Next action |
 | --- | --- |
-| `HOLD` | Resolve conductor quota blocks, unresolved launch intents, partial writes (`--continues` + `--continue-approval`, or verified `discard` at `origin_tree`), identity, approval or scope conflicts. |
+| `HOLD` | Resolve conductor quota blocks, unresolved launch intents, unresolved writes from another Run (see below), partial writes (`--continues` + `--continue-approval`, or verified `discard` at `origin_tree`), identity, approval or scope conflicts. |
 | `BLOCKED` | Restore the missing prerequisite, such as a working environment or fresh QA evidence. |
 | `FAIL` | Send consolidated findings (including coordinator-confirmed `confirm_finding` defects) to the same writer. Allow up to two fix rounds and verify each new candidate. |
+
+**Unresolved-write guard.** Every Policy 8 Run in a Git repository is recorded in `<common>/coding-flow/run-index.json`. While a write or an unsettled build launch intent has not been accepted, continued or discarded, these commands return `HOLD`:
+
+- `flow init` without `--continues`, even after switching worktrees, moving the repository or changing the evidence root.
+- `flow init --continues` when an unresolved Run exists outside the parent's lineage.
+- `flow candidate` and `flow accept` when another Run in the same worktree is unresolved.
+
+Run one active Run per worktree and continue only the Run named in the `HOLD` message. Clear an unreadable index entry only with user approval via `flow index-resolve --run <id> --resolve-approval <id>`. Release a stale lock with `flow index-unlock --approval <id>` after confirming its owner process has exited. [The conductor](skills/coding-flow/references/conductor.md) covers recovery after moving the repository or a forced kill.
 
 Finish existing Policy 7 Runs on `v4.1.0` and earlier Runs on their [original package, owner and workspace](skills/coding-flow/references/legacy.md). [Local metrics](skills/coding-flow/references/metrics.md) summarize verified usage records. The [validation notes](docs/validation.md) distinguish offline checks from unmeasured live verification.
 

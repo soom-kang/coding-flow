@@ -33,7 +33,7 @@ Orca에서 **Astra 6.3**이 작업 범위와 위험을 판단하고, 작성자�
 
 ## 아키텍처
 
-[![Astra가 작성자와 필수 검토자를 쌍으로 계획하고 worker-start 전에 결정과 시작 의도를 고정합니다. 후보를 고정·검사한 뒤 필수 리뷰를 거쳐 수용합니다.](docs/assets/architecture-ko.svg)](docs/assets/architecture-ko.svg)
+[![Astra가 작성자와 필수 검토자를 쌍으로 계획하고 worker-start 전에 결정과 시작 의도를 고정합니다. 후보를 고정·검사한 뒤 필수 리뷰를 거쳐 수용하고, 미해결 작성 변경은 Run 색인으로 확인해 보류합니다.](docs/assets/architecture-ko.svg)](docs/assets/architecture-ko.svg)
 
 - **조정** — Astra가 [실행 정책](skills/coding-flow/workflow.yaml)으로 후보를 읽기 전용(`flow route`)으로 확인하고, 모든 `worker-start` 전에 `decision_id`와 시작 의도를 저장(`flow decide`)합니다. 동시 실행 작업자는 최대 3명입니다.
 - **검증** — 작성자가 작업을 마치면 [flow.py](skills/coding-flow/scripts/flow.py)가 Git 트리 지문을 고정하고 `origin_tree` 기준 전체 diff를 만듭니다. effort가 달라도 같은 모델은 자기 변경을 검토할 수 없습니다.
@@ -66,9 +66,17 @@ Orca에서 **Astra 6.3**이 작업 범위와 위험을 판단하고, 작성자�
 
 | 상태 | 다음 행동 |
 | --- | --- |
-| `HOLD` | 조율자 한도, 미확정 시작 의도, 부분 쓰기(`--continues` + `--continue-approval` 승계 또는 `origin_tree` 복원 후 `discard`), 신원·승인·범위 충돌을 해결합니다. |
+| `HOLD` | 조율자 한도, 미확정 시작 의도, 다른 Run의 미해결 변경(아래 참고), 부분 쓰기(`--continues` + `--continue-approval` 승계 또는 `origin_tree` 복원 후 `discard`), 신원·승인·범위 충돌을 해결합니다. |
 | `BLOCKED` | 실행 환경 또는 만료된 QA 등 막힌 조건을 해결하고 새 근거를 확보합니다. |
 | `FAIL` | 기존 작성자에게 지적 사항(조율자가 재현한 `confirm_finding` 포함)을 전달합니다. 수정은 최대 두 차례이며 새 후보에 대해 다시 검증합니다. |
+
+**미해결 변경 보호.** 같은 Git 저장소의 Policy 8 Run은 모두 `<common>/coding-flow/run-index.json`에 기록됩니다. 수용·승계·폐기되지 않은 작성 변경이나 확정되지 않은 작성자 시작 의도가 남아 있으면 다음 명령이 `HOLD`합니다.
+
+- `flow init`: `--continues` 없이 새 Run을 만들 때. 작업 폴더, 저장소 위치, 증거 폴더 설정을 바꿔도 같습니다.
+- `flow init --continues`: 승계할 Run의 계보 밖에 미해결 Run이 있을 때.
+- `flow candidate`, `flow accept`: 같은 작업 폴더에 다른 미해결 Run이 있을 때.
+
+작업 폴더 하나에는 Run을 하나만 진행하고, 승계는 `HOLD` 메시지에 적힌 Run에만 합니다. 읽을 수 없는 색인 항목은 사용자 승인을 받아 `flow index-resolve --run <id> --resolve-approval <id>`로 정리합니다. 남은 잠금 파일은 소유 프로세스가 끝났는지 확인한 뒤 `flow index-unlock --approval <id>`로 해제합니다. 저장소를 옮겼거나 강제 종료된 뒤의 복구 절차는 [조정 명령](skills/coding-flow/references/conductor.md)에 있습니다.
 
 진행 중인 Policy 7 Run은 `v4.1.0`으로, 이전 Run은 [원래 패키지·소유자·작업 공간](skills/coding-flow/references/legacy.md)에서 마칩니다. [로컬 계측](skills/coding-flow/references/metrics.md)은 검증된 사용량 기록을 집계합니다. [검증 기록](docs/validation.md)에서 오프라인 검사와 미측정 실환경 검증 항목을 확인할 수 있습니다.
 
