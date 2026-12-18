@@ -14,12 +14,12 @@ DETAILS = ("response_count", "input_uncached_tokens", "cache_read_tokens", "cach
 NUMBERS += ["response_count", "first_input_tokens", "pre_build_tokens"]
 OPTIONS = {
     "result": "unknown accepted fail blocked hold",
-    "role": "conductor design build integrate review second_review documentation mixed",
+    "role": "conductor design build integrate review second_review explore capture documentation mixed",
     "usage_source": "unknown turn cumulative",
     "execution": "inline delegated",
     "kind": "turn baseline wake fix end defect violation",
     "severity": "low medium high critical",
-    "provider": "codex claude",
+    "provider": "codex claude antigravity",
     "quota_unit": "percent requests tokens",
 }
 
@@ -43,8 +43,9 @@ def validate(row):
     for key in SPECS:
         spec = row.get(key)
         if spec is not None and (not isinstance(spec, dict) or set(spec) != {"model", "effort"}
-                                 or spec["model"] not in ("gpt-6.3-astra", "gpt-6.2-sol",
-                                                         "claude-opus-5-5", "claude-sonnet-5-5")
+                                 or spec["model"] not in ("gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra",
+                                                         "claude-opus-5-5", "claude-sonnet-5-5",
+                                                         "gemini-4-neon", "gemini-4-hydrogen")
                                  or spec["effort"] not in ("medium", "high", "xhigh")):
             raise ValueError
     for key in ("response_count", "first_input_tokens", "pre_build_tokens"):

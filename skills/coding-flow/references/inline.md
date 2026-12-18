@@ -1,6 +1,6 @@
 # Inline builds
 
-Use the shell helper and native Run binding in [the conductor loop](conductor.md). Only for a trusted, single-user local workspace with no competing writes or isolation requirement. Confirm the contract, original checks and criteria before editing. If identity, permissions or writer liveness are uncertain, HOLD. These observations provide local consistency checks, not enforced access control.
+Use the shell helper and native Run binding in [the conductor loop](conductor.md). Only for a trusted, single-user local workspace on `--profile standard` with no AGY write history, competing writes or isolation requirement. `inline_s` and `inline_m` stay off by default and are rejected if combined with `--profile economy` or AGY writes. Confirm the contract, original checks and criteria before editing. If identity, permissions or writer liveness are uncertain, HOLD. These observations provide local consistency checks, not enforced access control.
 
 Append to init for S (replace the file and observed settings):
 

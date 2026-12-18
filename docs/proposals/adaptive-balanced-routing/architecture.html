@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Policy 8 B 개정안의 작동 구조</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#f4f7fb;color:#1a2744;font-family:'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;line-height:1.6;padding:48px 24px}.page{max-width:1208px;margin:0 auto}.meta{font-size:14px;color:#4a6285}h1{font-family:'Instrument Serif','Noto Serif KR',serif;font-weight:400;font-size:40px;line-height:1.25;margin:8px 0 12px}h2{font-size:20px;font-weight:600;margin:40px 0 12px}.lead{max-width:68ch;color:#3d4f72}.scroll{overflow-x:auto;margin-top:24px}svg{display:block;width:100%;min-width:1208px}table{width:100%;min-width:760px;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid #b7c3d4}thead th{color:#4a6285;font-size:13px;font-weight:500}tbody th{font-weight:600;width:30%}td:last-child{width:18%;color:#3d4f72}.note{margin-top:24px;font-size:14px;color:#3d4f72;max-width:80ch}a{color:#1b4f9c}</style></head>
+<body><main class="page"><p class="meta">Coding Flow · Policy 8 제안 · 2026-12-17 · 미구현</p><h1>Policy 8 B 개정안의 작동 구조</h1>
+<p class="lead">구현은 Codex, 일반 검토는 AGY, UI QA와 Critical 검토는 Claude가 맡습니다. 배정 근거와 작성 이력을 유지해, 한도가 바뀌거나 작업이 중단되어도 필수 리뷰가 빠지지 않게 합니다.</p>
+<div class="scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1208 680" role="img" aria-labelledby="architecture-title architecture-desc"><title id="architecture-title">Policy 8 B 개정안의 작동 구조</title><desc id="architecture-desc">Astra가 배정을 결정해 기록하고 Orca가 작업자를 시작하며, 동결본의 필수 검토와 재현된 결함을 근거로 수용, 수정 또는 이력을 승계하는 보류를 결정합니다.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3d4f72"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/></marker></defs><rect width="100%" height="100%" fill="#f4f7fb"/>
+<path d="M256,136 H344" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M560,136 H648" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M864,136 H952" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M1096,192 V304" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M952,360 H864" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M648,360 H560" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M344,360 H256" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M416,192 V304" fill="none" stroke="#1b4f9c" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<path d="M488,304 V256 Q488,248 496,248 H1016 Q1024,248 1024,240 V192" fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M148,304 V192" fill="none" stroke="#1b4f9c" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<path d="M1060,416 V536 Q1060,544 1052,544 H864" fill="none" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M648,544 H460 Q452,544 452,536 V416" fill="none" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="272" y="112" width="56" height="16" rx="2" fill="#f4f7fb"/><text x="300" y="124" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">배정 기록</text>
+<rect x="576" y="112" width="56" height="16" rx="2" fill="#f4f7fb"/><text x="604" y="124" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">시작 의도</text>
+<rect x="880" y="112" width="56" height="16" rx="2" fill="#f4f7fb"/><text x="908" y="124" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">승인 자료</text>
+<rect x="1104" y="240" width="56" height="16" rx="2" fill="#f4f7fb"/><text x="1132" y="252" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">종료 확인</text>
+<rect x="888" y="336" width="40" height="16" rx="2" fill="#f4f7fb"/><text x="908" y="348" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">동결본</text>
+<rect x="588" y="336" width="32" height="16" rx="2" fill="#f4f7fb"/><text x="604" y="348" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">판정</text>
+<rect x="284" y="336" width="32" height="16" rx="2" fill="#f4f7fb"/><text x="300" y="348" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">보류</text>
+<rect x="328" y="224" width="80" height="16" rx="2" fill="#f4f7fb"/><text x="368" y="236" fill="#1b4f9c" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">기록으로 검증</text>
+<rect x="712" y="224" width="88" height="16" rx="2" fill="#f4f7fb"/><text x="756" y="236" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">수정 최대 2회</text>
+<rect x="156" y="240" width="76" height="16" rx="2" fill="#f4f7fb"/><text x="194" y="252" fill="#1b4f9c" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">승계 후 재개</text>
+<rect x="928" y="520" width="64" height="16" rx="2" fill="#f4f7fb"/><text x="960" y="532" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">승인된 경우</text>
+<rect x="512" y="520" width="72" height="16" rx="2" fill="#f4f7fb"/><text x="548" y="532" fill="#4a6285" font-size="12" font-weight="500" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">재현된 결함</text>
+<g><rect x="40" y="80" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="40" y="80" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="52" y="100" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">OWNER</text>
+<text x="148" y="128" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">Astra 조율자</text>
+<text x="148" y="152" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">등급 판정 · 후보 산출</text>
+<text x="148" y="172" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">조율자 한도 시 Run 보류</text></g>
+<g><rect x="344" y="80" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="344" y="80" width="216" height="112" rx="6" fill="#e8eef5" stroke="#1b4f9c" stroke-width="1.6"/>
+<text x="356" y="100" fill="#1b4f9c" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">LEDGER</text>
+<text x="452" y="128" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결정·이력 기록</text>
+<text x="452" y="152" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">당시 한도·승인·제외 사유</text>
+<text x="452" y="172" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">누적 작성자·복구 횟수</text></g>
+<g><rect x="648" y="80" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="648" y="80" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="660" y="100" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">ORCA</text>
+<text x="756" y="128" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">작업자 시작·확인</text>
+<text x="756" y="152" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실제 모델 확인 후 자료 전달</text>
+<text x="756" y="172" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결과 불명이면 새 시작 차단</text></g>
+<g><rect x="952" y="80" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="952" y="80" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="964" y="100" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">BUILD</text>
+<text x="1060" y="128" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">작성자 1명/범위</text>
+<text x="1060" y="152" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">S Sol · M·L·Critical Astra</text>
+<text x="1060" y="172" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">절약: S Hydrogen, M·L Sol</text></g>
+<g><rect x="952" y="304" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="952" y="304" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="964" y="324" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">FREEZE</text>
+<text x="1060" y="352" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">검사·동결</text>
+<text x="1060" y="376" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">변경분·검사·기준 고정</text>
+<text x="1060" y="396" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">누적 이력으로 리뷰 결정</text></g>
+<g><rect x="648" y="304" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="648" y="304" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="660" y="324" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">REQUIRED</text>
+<text x="756" y="352" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">필수 검토</text>
+<text x="756" y="376" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">M·L Neon, UI는 Sonnet과 QA</text>
+<text x="756" y="396" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">Critical은 Sonnet과 Opus</text></g>
+<g><rect x="344" y="304" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="344" y="304" width="216" height="112" rx="6" fill="#ffffff" stroke="#3d4f72" stroke-width="1"/>
+<text x="356" y="324" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">DECISION</text>
+<text x="452" y="352" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">Astra 최종 판정</text>
+<text x="452" y="376" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">수용 · 수정 · 보류</text>
+<text x="452" y="396" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">재현된 결함은 FAIL</text></g>
+<g><rect x="40" y="304" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="40" y="304" width="216" height="112" rx="6" fill="#e8eef5" stroke="#1b4f9c" stroke-width="1.6"/>
+<text x="52" y="324" fill="#1b4f9c" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">HOLD</text>
+<text x="148" y="352" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">보류·승계</text>
+<text x="148" y="376" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">원래 기준·작성자·예산 유지</text>
+<text x="148" y="396" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">승계 불가면 새 Run 금지</text></g>
+<g><rect x="648" y="488" width="216" height="112" rx="6" fill="#f4f7fb"/>
+<rect x="648" y="488" width="216" height="112" rx="6" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="660" y="508" fill="#4a6285" font-size="9" font-weight="500" letter-spacing="1" font-family="'Geist Mono', ui-monospace, Menlo, monospace">OPTIONAL</text>
+<text x="756" y="536" fill="#1a2744" font-size="16" font-weight="600" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">선택 지원</text>
+<text x="756" y="560" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">UI 변경 시 Terra 캡처</text>
+<text x="756" y="580" fill="#3d4f72" font-size="12" text-anchor="middle" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">수용권 없음, 불가 시 생략</text></g>
+<line x1="40" y1="632" x2="1168" y2="632" stroke="#1a2744" stroke-opacity="0.12"/>
+<line x1="40" y1="656" x2="76" y2="656" stroke="#3d4f72" stroke-width="1.2"/><text x="84" y="660" fill="#4a6285" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">기본 흐름</text>
+<line x1="184" y1="656" x2="220" y2="656" stroke="#1b4f9c" stroke-width="1.6"/><text x="228" y="660" fill="#4a6285" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">개정으로 추가된 기록·승계</text>
+<line x1="424" y1="656" x2="460" y2="656" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4"/><text x="468" y="660" fill="#4a6285" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">선택 경로, 필수 판정을 대신하지 않음</text></svg></div>
+<h2>등급별 모델 배정</h2><div class="scroll" style="margin-top:0"><table><thead><tr><th>등급</th><th>기본 작성</th><th>절약 구성 작성</th><th>필수 검토</th></tr></thead><tbody><tr><th scope='row'>S</th><td>Sol medium</td><td>Hydrogen high</td><td style='width:36%'>기존 검사, Hydrogen 작성 시 Sonnet high 추가</td></tr><tr><th scope='row'>M</th><td>Astra medium</td><td>Sol high</td><td style='width:36%'>Neon high</td></tr><tr><th scope='row'>M, UI 변경</th><td>Astra medium</td><td>Sol high</td><td style='width:36%'>Sonnet high와 QA</td></tr><tr><th scope='row'>L</th><td>Astra high</td><td>Sol xhigh</td><td style='width:36%'>Neon high</td></tr><tr><th scope='row'>L, UI 변경</th><td>Astra high</td><td>Sol xhigh</td><td style='width:36%'>Sonnet high와 QA</td></tr><tr><th scope='row'>Critical</th><td>Astra xhigh</td><td>적용하지 않음</td><td style='width:36%'>Sonnet high와 Opus high, UI는 Sonnet이 QA</td></tr></tbody></table></div>
+<h2>상황별로 달라지는 동작</h2><div class="scroll" style="margin-top:0"><table><thead><tr><th>상황</th><th>개정 후 동작</th><th>담당 위치</th></tr></thead><tbody><tr><th scope='row'>보류된 AGY 변경을 새 Run이 이어받음</th><td>원래 기준 tree와 작성 이력을 승계합니다. 독립 리뷰 없이는 수용하지 않습니다.</td><td>보류·승계</td></tr><tr><th scope='row'>배정 뒤 한도가 생기거나 풀림</th><td>배정 당시 기록으로 검증하고, 새 상태는 다음 배정에만 씁니다.</td><td>결정·이력 기록</td></tr><tr><th scope='row'>시작 요청 직후 중단</th><td>먼저 저장한 시작 의도를 Orca와 대조합니다. 확정 전에는 새 작성자를 시작하지 않습니다.</td><td>결정·이력 기록</td></tr><tr><th scope='row'>UI 작성 전 Sonnet 불가</th><td>Sol이 작성하고 별도 Astra가 검토와 QA를 맡습니다. Astra가 이미 작성했다면 보류합니다.</td><td>Astra 조율자</td></tr><tr><th scope='row'>AGY 사용 불가</th><td>UI 변경이 없는 M·L의 검토를 Neon에서 Sonnet으로 바꿉니다.</td><td>필수 검토</td></tr><tr><th scope='row'>원인을 찾지 못한 M·L</th><td>작성 전에 Hydrogen이 읽기 전용으로 관련 코드를 찾습니다. 결과는 작성자에게만 전달합니다.</td><td>작성자</td></tr><tr><th scope='row'>절약 구성의 S가 테스트 파일도 수정</th><td>작성 전에 M으로 분류해 Sol high가 작성하고 Neon이 검토합니다.</td><td>Astra 조율자</td></tr><tr><th scope='row'>Codex 한도의 범위가 불명</th><td>조율자도 차단된 것으로 보고 Run을 보류합니다.</td><td>Astra 조율자</td></tr><tr><th scope='row'>선택 지원만 결함을 발견</th><td>Astra가 재현하면 FAIL로 바꿉니다. 재현하지 못하면 기록만 남깁니다.</td><td>Astra 최종 판정</td></tr><tr><th scope='row'>대체 후보까지 거절됨</th><td>실행 후 교체만 복구 1회로 셉니다. 복구한 후보도 거절되면 보류합니다.</td><td>결정·이력 기록</td></tr><tr><th scope='row'>Critical 설계에서 Opus 불가</th><td>대체 설계를 호출하지 않고 바로 보류합니다.</td><td>Astra 조율자</td></tr></tbody></table></div>
+<p class="note">AGY는 Run마다 자료 전송을 승인한 경우에만 쓰고, 승인이 없으면 Codex와 Claude가 맡습니다. Orca에서 모델을 확인한 뒤 자료를 보낼 수 있는지와 실제 모델 성능은 아직 검증하지 않았습니다. 규칙의 기준은 <a href="../../superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md">설계 문서</a>입니다.</p></main></body></html>

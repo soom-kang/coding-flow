@@ -1,14 +1,14 @@
 ![Coding Flow wordmark with two paths converging at review](docs/assets/coding-flow-title.jpg)
 
-**English** · [한국어](README.ko.md) · [Download v4.1.0](https://github.com/soom-kang/coding-flow/releases/tag/v4.1.0) · [Changelog](CHANGELOG.md)
+**English** · [한국어](README.ko.md) · [Download v4.2.0](https://github.com/soom-kang/coding-flow/releases/tag/v4.2.0) · [Changelog](CHANGELOG.md)
 
-# Coding Flow 4.1 · Adaptive Lean Plus
+# Coding Flow 4.2 · Adaptive Balanced Routing
 
-In Orca, **Astra 6.3** assesses a coding request, assigns the work and checks the result. A known CLI fix with complete test coverage can take the S route. If that same fix needs a new test file, it moves to at least M and gets an independent review.
+In Orca, **Astra 6.3** assesses a coding request, pairs writers with independent reviewers and verifies the frozen candidate before delivery. A known CLI fix with complete existing coverage can take the S route. M and L delegate implementation to Codex and ordinary non-UI review to AGY (`gemini-4-neon`) when AGY transfer is explicitly approved for the Run, falling back to Claude Sonnet when AGY is unapproved or unavailable.
 
-**Policy 7 defaults** to delegated builds and Standard speed. Direct S/M builds are off by default. The live comparison is incomplete, so token and time savings remain unverified.
+**Policy 8 defaults** to `--profile standard`, delegated builds and Standard speed. `--profile economy` is opt-in per Run at `init`. **Neon review quality and Policy 8 token, time or quota savings have not been measured in live Runs; do not treat this routing as proven savings.**
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Tier selection](#tier-selection) · [Experiments](#experiments) · [Operation and recovery](#operation-and-recovery)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Tier selection](#tier-selection) · [Economy profile and experiments](#economy-profile-and-experiments) · [Operation and recovery](#operation-and-recovery)
 
 ## Quick start
 
@@ -20,7 +20,7 @@ In Orca, **Astra 6.3** assesses a coding request, assigns the work and checks th
 
    For a project-only install, run the command in the target project, replace `./skills` with the absolute path to this checkout's `skills` directory and omit `--global`. For offline installation, [verify the release checksums](docs/validation.md#verify-a-release-download).
 
-2. Open the target Git project in Orca. Choose Codex **`gpt-6.3-astra` · `high`**. An existing `xhigh` session is also accepted. You need Python 3.10+, the Orca CLI and `orchestration` skill, and access to the models required for your task. Fast requires an explicit request for the current task.
+2. Open the target Git project in Orca. Choose Codex **`gpt-6.3-astra` · `high`**. An existing `xhigh` session is also accepted. You need Python 3.10+, the Orca CLI and `orchestration` skill, and access to the models required for your task. AGY candidates (`--agent antigravity --model gemini-4-neon --effort high`, `gemini-4-hydrogen`) require explicit `--agy-approval <id>` at `init`. Fast requires an explicit request for the current task.
 
 3. Describe the behavior and acceptance criteria together. Orca chats that map plain-text commands to skills also accept `/coding-flow`.
 
@@ -33,50 +33,43 @@ In Orca, **Astra 6.3** assesses a coding request, assigns the work and checks th
 
 ## Architecture
 
-[![Astra delegates each scope. After checks on a frozen candidate, S goes to acceptance while M and L require independent review.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+[![Astra pairs each scope with an independent reviewer, records a frozen decision before worker-start, freezes the candidate tree, runs checks and collects required reviews.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
 
-- **Coordinate.** Astra applies the [workflow policy](skills/coding-flow/workflow.yaml) and assigns one writer per scope. At most three workers run concurrently.
-- **Verify.** After the writer releases the scope, [flow.py](skills/coding-flow/scripts/flow.py) freezes the candidate's Git tree fingerprint. Checks and reviews must refer to that same fingerprint. Changes invalidate the previous result.
-- **Deliver.** Confirm approvals, checks, required reviews and applicable QA. Return the result in the original chat only when `accept` reports `accepted: true`. External transfers, commits, pushes and deployments require separate approval.
+- **Coordinate.** Astra applies the [workflow policy](skills/coding-flow/workflow.yaml), evaluates candidates read-only (`flow route`) and freezes a `decision_id` + launch intent (`flow decide`) before every `worker-start`. At most three workers run concurrently.
+- **Verify.** After the writer releases the scope, [flow.py](skills/coding-flow/scripts/flow.py) freezes the candidate's Git tree fingerprint and computes `candidate.diff` from `origin_tree`. No model may review its own changes (even at a different effort). Changes invalidate prior receipts.
+- **Deliver.** Confirm approvals, checks, required reviews (computed from cumulative write history) and applicable QA. Return the result in the original chat only when `accept` reports `accepted: true`. External transfers, commits, pushes and deployments require separate approval.
 
 ## Tier selection
 
 [![Check Critical risks first. Multiple scopes, a complex contract or unresolved design require L. Of the remaining tasks, only those meeting every S criterion take S. The rest take M.](docs/assets/routing.svg)](docs/assets/routing.svg)
 
-These routes assume all experiments are off. **Critical is an L task with extra safeguards.** Stop writes and reassess if risk increases. A Run cannot drop to a lower tier.
+These routes assume `--profile standard` with all experiments off. **Critical is an L task with extra safeguards.** Stop writes and reassess if risk increases. A Run cannot drop to a lower tier.
 
-| Tier | Selection criteria | Builder | Required review after checks |
+| Tier | Standard builder | Economy builder | Required review after checks |
 | --- | --- | --- | --- |
-| **Critical (L)** | Structural refactoring, authentication, billing, permissions, Kubernetes operations, data migration or loss, concurrency, privacy exposure or permission boundaries | Astra 6.3 `xhigh` | Independent Sonnet 5.5 and Opus 5.5 reviews, both `high` |
-| **L** | Multiple write scopes, a complex contract or an unresolved design decision | Sol 6.2 `high` | Sonnet 5.5 `high` |
-| **S** | Known low-risk fix, one scope, up to three files and complete existing deterministic checks. No feature, UI change, new tests or complex logic | Sol 6.2 `medium` | No separate reviewer |
-| **M** | Below L and missing any S criterion. Examples include a feature, unknown cause, coverage gap or change to test expectations | Sol 6.2 `high` | Sonnet 5.5 `high` |
+| **S** | `gpt-6.2-sol medium` | `gemini-4-hydrogen high` (when AGY approved & verified ≤3 non-test files; else M) | Existing checks only. If Hydrogen wrote: add `claude-sonnet-5-5 high` |
+| **M** | `gpt-6.3-astra medium` | `gpt-6.2-sol high` | `gemini-4-neon high` (if AGY approved & no AGY write; else `claude-sonnet-5-5 high`) |
+| **L** | `gpt-6.3-astra high` | `gpt-6.2-sol xhigh` | `gemini-4-neon high` (if AGY approved & no AGY write; else `claude-sonnet-5-5 high`) |
+| **M / L UI change** | Tier builder above | Tier builder above | `claude-sonnet-5-5 high` with [Playwright QA](skills/coding-flow/references/review-qa.md) |
+| **Critical (L)** | `gpt-6.3-astra xhigh` | Not applicable (`gpt-6.3-astra xhigh`) | `claude-sonnet-5-5 high` (with UI QA if UI) and `claude-opus-5-5 high` |
 
-Opus 5.5 `high` handles design only when a technical decision blocks implementation. Changes to UI behavior require [Playwright QA](skills/coding-flow/references/review-qa.md). Critical work goes on hold if either reviewer is unavailable.
+Opus 5.5 `high` handles design only when a technical decision blocks L/Critical implementation (no fallback for Critical design). Optional support (`gpt-6.1-terra` visual capture prioritized over pre-build `gemini-4-hydrogen` explore for unknown-cause M/L) has no acceptance authority and skips when unavailable; only coordinator-reproduced `confirm_finding` turns a candidate to `FAIL`.
 
-## Experiments
+## Economy profile and experiments
 
-All experiments default to off. Supply `--experiment` once per option at `flow init`.
-
-| Option | Behavior and limits |
-| --- | --- |
-| `astra_build` | Use Astra 6.3 for ordinary delegated builds. Effort is `medium`, rising to `high` for L, unknown causes or complex logic. Critical stays at `xhigh`. |
-| `inline_s` / `inline_m` | Enable the matching tier alongside `astra_build` to let an eligible Astra coordinator implement directly. M still requires independent review. |
-| `parallel_review` | Request both Critical reviews concurrently. Both verdicts remain mandatory. |
-| `delta_review` | Supply changes since the prior candidate for eligible repeat reviews. Full review remains the default. |
-
-[Direct builds](skills/coding-flow/references/inline.md) require a trusted single-user local workspace, one write scope, reusable context, verified identity and approval. S requires explicit production file paths. A verification gap or long context routes work to a delegate. Unclear identity or approval puts the Run on hold.
+- `--profile economy` is chosen at `flow init` and pinned in the Run binding. It cannot be combined with `inline_s`, `inline_m`, `parallel_review`, `delta_review` or `astra_build`. Any AGY write history also disables those experiments and excludes Gemini reviewers and optional support.
+- All experiments (`astra_build`, `inline_s`, `inline_m`, `parallel_review`, `delta_review`) remain **off by default** and apply only to `--profile standard` without AGY writes. See [inline builds](skills/coding-flow/references/inline.md).
 
 ## Operation and recovery
 
-The [conductor's](skills/coding-flow/references/conductor.md) `flow preflight` checks storage and snapshots without creating a Run. If you set `CODING_FLOW_EVIDENCE_ROOT`, resume with the same private directory. The repository's [P4 guard](scripts/p4.py) is only for separately approved comparisons.
+The [conductor's](skills/coding-flow/references/conductor.md) `flow preflight` checks storage and snapshots without creating a Run. Confirmed `usage_limit_reached`, `spend_limit_reached` and `model_unavailable` denials are recorded by scope (`model`, `pool`, `provider`, `unknown`, `global`) and cleared only with new availability evidence. Generic `429` errors and network disconnects are not quota blocks. Codex shared-pool or unknown-scope Codex limits put the Run on `HOLD`.
 
 | Status | Next action |
 | --- | --- |
-| `HOLD` | Resolve uncertainty about identity, approval or scope before proceeding. |
+| `HOLD` | Resolve conductor quota blocks, unresolved launch intents, partial writes (`--continues` + `--continue-approval`, or verified `discard` at `origin_tree`), identity, approval or scope conflicts. |
 | `BLOCKED` | Restore the missing prerequisite, such as a working environment or fresh QA evidence. |
-| `FAIL` | Send consolidated findings to the same writer. Allow up to two fix rounds and verify each new candidate. |
+| `FAIL` | Send consolidated findings (including coordinator-confirmed `confirm_finding` defects) to the same writer. Allow up to two fix rounds and verify each new candidate. |
 
-Resume existing Runs with their [original package, owner and workspace](skills/coding-flow/references/legacy.md). [Local metrics](skills/coding-flow/references/metrics.md) summarize verified usage records. The [validation notes](docs/validation.md) distinguish offline checks from live evidence.
+Finish existing Policy 7 Runs on `v4.1.0` and earlier Runs on their [original package, owner and workspace](skills/coding-flow/references/legacy.md). [Local metrics](skills/coding-flow/references/metrics.md) summarize verified usage records. The [validation notes](docs/validation.md) distinguish offline checks from unmeasured live verification.
 
 [Skill](skills/coding-flow/SKILL.md) · [Worker packets](skills/coding-flow/references/packets.md) · [Diagram collection in HTML](docs/assets/coding-flow.html#architecture) · [MIT License](LICENSE)

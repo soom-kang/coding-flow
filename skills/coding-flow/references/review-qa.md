@@ -1,23 +1,30 @@
 # Review and browser QA
 
-## Independence
+## Independence and pairing
 
-Verify each reviewer against all writers, designers, the coordinator and the other reviewer by provider session and Dispatch. Check approval for the exact evidence and destination before dispatch. For Critical, HOLD if Sonnet or Opus is unavailable or unapproved. For ordinary review or design only, allow approved fresh Astra high with `--fallback` and an observed `fallback` of `transfer_denied` before transfer, or `usage_limit_reached`, `spend_limit_reached`, `model_unavailable` with the original `denied_dispatch`. Record reduced independence. Generic 429s, warnings, policy refusal and uncertain liveness do not qualify.
+Verify each reviewer against all cumulative writers (across all epochs and continued parent Runs), designers, explore/capture helpers, the coordinator and the other reviewer by provider session and Dispatch. **No model may review its own changes, even at a different effort** (`gpt-6.3-astra` cannot review changes written by `gpt-6.3-astra`). Check approval for the exact evidence and destination before dispatch.
 
-After verifying host metadata use [observe start](conductor.md) with the review role, e.g. `{"role":"review","dispatch":"d2","session":"s2","model":"claude-sonnet-5-5","effort":"high","approval":"a2","fingerprint":"<tree>"}`. Keep the candidate frozen. For Critical use a separate `second_review` Dispatch. In parallel mode register both before collecting results. Wait for both or confirmed interruption before fixing.
+Plan builder and required reviewers as a pair before building (`flow route` / `flow decide`):
+
+- **Ordinary M/L (non-UI):** `antigravity` `gemini-4-neon high` (requires `--agy-approval` and no AGY write history) → `claude-sonnet-5-5 high` → fresh `gpt-6.3-astra high` (only when Astra did not write; marks `reduced_independence`).
+- **M/L UI changes:** `claude-sonnet-5-5 high` with Playwright QA → fresh `gpt-6.3-astra high` with Playwright QA (only when Sol wrote; if Astra already wrote, HOLD). `gemini-4-neon` is excluded from UI review because AGY reviewers only receive frozen artifacts. If Sonnet is blocked before build, pair a Sol build with fresh Astra review+QA.
+- **AGY-written S (economy Hydrogen):** both existing checks and independent review are mandatory (`claude-sonnet-5-5 high` → fresh `gpt-6.3-astra high`). Any AGY write history excludes Gemini reviewers and optional support across the Run and its continuations.
+- **Critical:** both `claude-sonnet-5-5 high` (including Playwright QA for UI) and `claude-opus-5-5 high` (distinct session from any Critical designer). No fallback; HOLD if either is blocked.
+
+Record `flow decide --run "$R" --role review --fingerprint <tree>` before starting the reviewer, then `observe start` with that `decision_id` (plus `model_verified_evidence` for AGY). Later quota changes never invalidate an already started review or verdict; AGY revocation, model mismatch or fingerprint drift still trigger HOLD.
 
 ## What the reviewer checks
 
 1. Correctness against each criterion in the Context pack.
-2. Regressions in code the diff touches or calls.
-3. Compare tests to the original criteria and baseline. Reject weakened expectations, disabled cases or fixture changes that hide a regression. Verify execution on this fingerprint. Inline M always requires a separate reviewer.
+2. Regressions in code the diff touches or calls (diff covers everything since `origin_tree`).
+3. Compare tests to the original criteria and baseline. Reject weakened expectations, disabled cases or fixture changes that hide a regression. Verify execution on this fingerprint.
 4. Security and data handling in the changed lines.
 
 Findings need a location and an expected behavior. Style preferences are not findings unless the project instructions require them.
 
-## Browser QA
+## Browser QA and optional support
 
-When observable browser behavior changes, the same review session also checks the running app with a local Playwright CLI (`playwright-cli` or `npx playwright cli`, whichever the project provides).
+When observable browser behavior changes, the required primary review session (`claude-sonnet-5-5 high`, or fresh `gpt-6.3-astra high` when Sol wrote and Sonnet is blocked) checks the running app with a local Playwright CLI (`playwright-cli` or `npx playwright cli`, whichever the project provides).
 
 ```sh
 playwright-cli --version
@@ -27,7 +34,9 @@ playwright-cli -s="$QA_SESSION" screenshot --filename="$EVIDENCE_DIR/final.png"
 playwright-cli -s="$QA_SESSION" close
 ```
 
-Use an approved local or test URL, a unique session name and synthetic test data. Confirm the served build matches the fingerprint (build ID or response check) before recording observations. Exercise the changed scenarios: clicks, forms, navigation, empty and error states, keyboard and narrow widths where relevant. Report expected and observed behavior per check with evidence paths. If the browser cannot start, report `BLOCKED` with the reason; the conductor records it and does not accept browser criteria.
+Use an approved local or test URL, a unique session name and synthetic test data. Confirm the served build matches the fingerprint (build ID or response check) before recording observations. Exercise the changed scenarios: clicks, forms, navigation, empty and error states, keyboard and narrow widths where relevant. If the browser cannot start, report `BLOCKED` with the reason; the conductor records it and does not accept browser criteria.
+
+Optional support (`gpt-6.1-terra` visual capture for M/L UI, or pre-build `gemini-4-hydrogen` explore for unknown-cause M/L) has **no acceptance authority**. Acceptance does not wait for late optional support reports. Only when Astra reproduces an optional-support finding on the frozen candidate and records `observe --action confirm_finding` with `"reproduced":true` does the candidate switch to `FAIL` (within the 2-round fix budget). Unreproduced notes are recorded without blocking acceptance.
 
 ## Verdict
 
@@ -35,4 +44,4 @@ Use an approved local or test URL, a unique session name and synthetic test data
 flow verdict --run "$R" --reviewer primary --dispatch d2 --session s2 --fingerprint <tree> --evidence <receipt-id> --verdict PASS
 ```
 
-Use actual IDs. For a primary browser PASS append `--qa <matching-playwright-receipt-id> --qa-until <unix-seconds>` from verified freshness policy. Otherwise use FAIL for a defect and BLOCKED for missing verification. Use `--reviewer second` for Opus. The command records completion and release. Recheck all open findings before a subsequent PASS. A replaced reviewer reads the full diff. A new check receipt invalidates prior votes.
+Use actual IDs. For a primary browser PASS append `--qa <matching-playwright-receipt-id> --qa-until <unix-seconds>` from verified freshness policy. Otherwise use `FAIL` for a defect and `BLOCKED` for missing verification. Use `--reviewer second` for Opus. A replaced reviewer reads the full diff from `origin_tree`. A new check receipt invalidates prior votes.

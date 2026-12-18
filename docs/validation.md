@@ -1,5 +1,24 @@
 # Coding Flow validation
 
+## Policy 8 Adaptive Balanced Routing · 2026-12-18
+
+Offline validation of `4.2.0` (Policy 8) covers deterministic routing, scoped quota state, frozen decisions and launch intents, cumulative writers, partial-write preservation and continuation, optional support (`explore`, `capture`, `confirm_finding`), legacy Policy 7 HOLD rejection, and working-tree packaging.
+
+Run `python3 -B -m unittest discover -s tests -v` from the repository root (114 offline tests: 38 in `tests/test_flow.py`, 5 in `tests/test_metrics.py`, 8 in `tests/test_p4.py`, 1 in `tests/test_package.py`, and 62 across Policy 8 stage/regression/review-fix tests in `tests/test_policy8.py`). Working-tree archive smoke used `scripts/package.py`'s `write_archive` on the 12 files under `skills/coding-flow/`, extracted them into a temporary directory, verified `flow.py --help`, executed the [metrics example](../skills/coding-flow/references/metrics.md), and confirmed zero broken relative links.
+
+- **Covered offline (synthetic identities, approvals, quota observations and QA references):**
+  - Policy 8 / `4.2.0` version pinning, `--profile standard|economy`, `--agy-approval` binding integrity, rejection of Policy 7 Runs with `v4.1.0` HOLD guidance, and rejection of experiments (`inline_s`, `inline_m`, `parallel_review`, `delta_review`, `astra_build`) with `economy` or AGY write history.
+  - Full S/M/L/Critical routing matrix across UI/non-UI, `standard`/`economy`, and AGY approved/unapproved combinations; read-only `flow route` candidates and exclusion reasons; paired builder/reviewer checks; cross-effort same-model self-review prohibition; AGY writer exclusion of Gemini reviews and optional support; economy Hydrogen S pre-check escalation to M.
+  - Scoped `quota_block` / `quota_clear` (`model`, `pool`, `provider`, `unknown`, `global`), new-evidence clearance, Codex shared-pool and unknown-scope Codex Run HOLD, and rejection of generic `429`/disconnects as quota triggers.
+  - Atomic `flow decide` frozen decisions and `pending` launch intents before `worker-start`, `observe start` validation against frozen `decision_id` (without re-evaluating against later quota changes), AGY `model_verified_evidence` pre-transfer check, AGY revocation HOLD, duplicate/conflicting event handling, and lost start reply reconciliation.
+  - Cumulative writers across epochs and continuations, verified non-writing worker exclusion only when unchanged, mandatory independent review for AGY-written S, and Critical two-review/distinct-designer acceptance gates.
+  - Single recovery per logical Task (excluding pre-launch exclusions), partial-write preservation and HOLD, blocking new uncontinued Runs even after committing partial writes, `init --continues` with `--continue-approval` copying snapshot objects to keep `origin_tree` readable, and verified `discard` requiring `origin_tree` restoration.
+  - Optional support (`gpt-6.1-terra` UI capture prioritized over pre-build `gemini-4-hydrogen` explore for unknown-cause M/L), non-blocking late/unreproduced reports, and coordinator-reproduced `confirm_finding` FAIL transitions.
+- **Not verified (live Orca / provider boundaries):**
+  - No live Orca Run, model comparison experiment, external model invocation, or live Playwright browser session was executed.
+  - **Neon review quality and Policy 8 token, wall-time or quota savings remain unmeasured; no savings claim is made.**
+  - Live Orca verification of AGY model identification (`--agent antigravity --model gemini-4-neon|gemini-4-hydrogen --effort high`) and pre-transfer data/repository isolation must be confirmed in the target Orca environment before recording AGY transfer approval for production Runs.
+
 ## Sandbox storage and access · 2026-12-14
 
 For a restricted workspace, create a private directory outside Git worktrees on a volume available to the coordinator. Use its canonical absolute path, owner only (0700), without symlinks. Keep it for the lifetime of the Run. For a disposable fixture on macOS one option is:
@@ -10,7 +29,7 @@ export CODING_FLOW_EVIDENCE_ROOT
 python3 -B "$SKILL/scripts/flow.py" preflight --source-file src/label.py
 ```
 
-Set `SKILL` to the absolute skill directory and use an existing permitted source path, or omit the source option. Repeat the export with the **same** root in later shells. Unset it for original Git-local Runs. The default remains the common Git directory under `coding-flow/runs`. No automatic migration, permission changes or fallback to shared storage. External state is namespaced by checkout and common Git directory. The root is pinned in the baseline. Keep evidence private, including temporary indexes, private Git objects, diffs, checks and packets. A deleted temporary directory cannot be used to resume.
+Set `SKILL` to the absolute skill directory and use an existing permitted source path, or omit the source option. Repeat the export with the **same** root in later shells. Unset it for original Git-local Runs. The default remains the common Git directory under `coding-flow/runs`. No automatic migration, permission changes or fallback to shared storage. External state is namespaced by checkout and common Git directory. The root is pinned in the baseline. Keep evidence private, including temporary indexes, private Git objects, diffs, checks and packets. A deleted temporary directory cannot be used to resume. Under Policy 8, all Runs — including `CODING_FLOW_EVIDENCE_ROOT` Runs — also register only their Run ID, storage kind, evidence path, workspace path, `origin_tree` and status in the single per-repository index `<common>/coding-flow/run-index.json` (no evidence or snapshot objects are written under `.git`); if `<common>/coding-flow/` is read-only/unwritable, `flow init` returns `HOLD` without creating a Run.
 
 The local probe exercises lock creation, atomic replacement, a temporary index, object writes, readback and a diff. It creates no Run. The optional source probe opens the file without altering it and tests temporary file creation in its directory. Use only a trusted checkout. Normal Git filters and local configuration still apply. Use the helper for candidate diffs because snapshot objects reside with the Run. Existing repository objects are read through Git alternates.
 

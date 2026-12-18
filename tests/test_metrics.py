@@ -66,3 +66,19 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(sample["conductor_share"], 1)
         self.assertEqual(sample["ms_per_accepted"], 0)
         self.call([turn, dict(turn, total_tokens=160)], ok=False)
+
+    def test_policy8_models_and_roles(self):
+        rows = [
+            {"event_id": "p8-1", "run_id": "r8", "request_id": "q8", "session_id": "s-exp", "turn_id": "t1",
+             "role": "explore", "provider": "antigravity", "usage_source": "turn", "total_tokens": 50,
+             "observed": {"model": "gemini-4-hydrogen", "effort": "high"}},
+            {"event_id": "p8-2", "run_id": "r8", "request_id": "q8", "session_id": "s-rev", "turn_id": "t2",
+             "role": "review", "provider": "antigravity", "usage_source": "turn", "total_tokens": 70,
+             "observed": {"model": "gemini-4-neon", "effort": "high"}, "wall_ms": 500, "result": "accepted"},
+            {"event_id": "p8-3", "run_id": "r8", "request_id": "q8", "session_id": "s-cap", "turn_id": "t3",
+             "role": "capture", "provider": "codex", "usage_source": "turn", "total_tokens": 30,
+             "observed": {"model": "gpt-6.1-terra", "effort": "medium"}},
+        ]
+        out = self.call(rows)
+        self.assertEqual(out["known_tokens"], 150)
+        self.assertEqual(out["tokens_per_accepted"], 150)

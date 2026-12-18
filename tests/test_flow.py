@@ -1,4 +1,4 @@
-"""Checks for the policy 7 Run helper."""
+"""Checks for the policy 8 Run helper."""
 import io
 import json
 import os
@@ -78,12 +78,28 @@ class FlowTests(unittest.TestCase):
         return self.run_flow("observe", "--run", run, "--action", action, "--event",
                              event or FLOW.secrets.token_hex(6), "--data", json.dumps(data), expect=expect)
 
-    def writer(self, run, session="writer", scope="src", release=True, expect=0, **extra):
-        spec = self.run_flow("route", "--run", run, "--role", "build")
-        self.observe(run, "start", role="build", dispatch="d-" + session, session=session,
-                     scope=[scope], model=spec["model"], effort=spec["effort"], approval="ok",
-                     expect=expect, **extra)
-        if release and not expect:
+    def writer(self, run, session="writer", scope="src", release=True, expect=0,
+               fail_at="start", error_contains=None, **extra):
+        if expect:
+            self.assertIn(fail_at, ("decide", "start"))
+            self.assertTrue(error_contains, "expected error_contains when expect != 0")
+            if fail_at == "decide":
+                err = self.run_flow("decide", "--run", run, "--role", "build", "--scope", scope, expect=expect)
+                self.assertIn(error_contains, err["error"])
+                return
+            dec = self.run_flow("decide", "--run", run, "--role", "build", "--scope", scope, expect=0)
+            err = self.observe(run, "start", role="build", decision_id=dec["decision_id"],
+                               dispatch="d-" + session, session=session,
+                               scope=[scope], model=dec["selected"]["model"], effort=dec["selected"]["effort"],
+                               approval="ok", expect=expect, **extra)
+            self.assertIn(error_contains, err["error"])
+            return
+        dec = self.run_flow("decide", "--run", run, "--role", "build", "--scope", scope)
+        self.observe(run, "start", role="build", decision_id=dec["decision_id"],
+                     dispatch="d-" + session, session=session,
+                     scope=[scope], model=dec["selected"]["model"], effort=dec["selected"]["effort"],
+                     approval="ok", expect=0, **extra)
+        if release:
             self.release(run, session)
 
     def release(self, run, session):
@@ -97,12 +113,36 @@ class FlowTests(unittest.TestCase):
         return fp
 
     def vote(self, run, fp, reviewer="primary", session=None, expect=0, verdict="PASS",
-             start=True, qa=(), vote_error=0, **extra):
+             start=True, qa=(), vote_error=0, fail_at="start", error_contains=None, **extra):
         session = session or reviewer
+        role = FLOW.REVIEW[reviewer]
         if start:
-            self.observe(run, "start", role=FLOW.REVIEW[reviewer], session=session, dispatch="d-" + session,
-                         model="claude-sonnet-5-5" if reviewer == "primary" else "claude-opus-5-5",
-                         effort="high", approval="approved", fingerprint=fp, expect=expect, **extra)
+            if expect:
+                self.assertIn(fail_at, ("decide", "start"))
+                self.assertTrue(error_contains, "expected error_contains when expect != 0")
+            _, st = FLOW.load_run(run, self.repo)
+            pending = next((d for d in st.get("decisions", {}).values()
+                            if d.get("launch_state") == "pending" and d.get("role") == role
+                            and d.get("fingerprint") == fp), None)
+            if pending is None:
+                d_args = ["decide", "--run", run, "--role", role, "--fingerprint", fp]
+                if role == "second_review":
+                    d_args += ["--writer", "gpt-6.3-astra"]
+                if expect and fail_at == "decide":
+                    err = self.run_flow(*d_args, expect=expect)
+                    self.assertIn(error_contains, err["error"])
+                    return
+                dec = self.run_flow(*d_args, expect=0)
+            else:
+                self.assertFalse(expect and fail_at == "decide", "unexpected pending intent when expecting decide failure")
+                dec = pending
+            res = self.observe(run, "start", role=role, decision_id=dec["decision_id"],
+                               session=session, dispatch="d-" + session,
+                               model=dec["selected"]["model"], effort=dec["selected"]["effort"],
+                               approval="approved", fingerprint=fp, expect=expect, **extra)
+            if expect:
+                self.assertIn(error_contains, res["error"])
+                return
         if not expect:
             self.run_flow("verdict", "--run", run, "--reviewer", reviewer, "--verdict", verdict,
                           "--fingerprint", fp, "--dispatch", "d-" + session, "--session", session,
@@ -112,15 +152,20 @@ class FlowTests(unittest.TestCase):
         run = self.init()
         path, state = FLOW.load_run(run, self.repo)
         self.assertIn(".git", path.parts)
-        self.assertEqual((state["policy"], state["package_version"]), (7, "4.1.0"))
+        self.assertEqual((state["policy"], state["package_version"]), (8, "4.2.0"))
         self.assertEqual(FLOW._git(self.repo, "status", "--porcelain"), "")
         self.assertEqual(self.action(run)["state"], "INIT")
 
     def test_external_run_and_snapshot_isolation(self):
         root = Path(self.tmp.name).resolve() / "private"
         root.mkdir(mode=0o700)
+        run_index = self.repo / ".git" / "coding-flow" / "run-index.json"
         def metadata():
-            return {p: p.read_bytes() for p in (self.repo / ".git").rglob("*") if p.is_file()}
+            return {
+                p: p.read_bytes()
+                for p in (self.repo / ".git").rglob("*")
+                if p.is_file() and p != run_index
+            }
         initial = metadata()
         with patch.dict(os.environ, CODING_FLOW_EVIDENCE_ROOT=str(root)):
             self.assertEqual(self.run_flow("preflight", "--source-file", "src/app.py")["storage"], "external")
@@ -133,6 +178,7 @@ class FlowTests(unittest.TestCase):
             path, state = FLOW.load_run(run, self.repo)
             self.assertEqual(path.parents[2], root)
             self.assertTrue((path.parent / "objects").is_dir())
+            self.assertTrue(run_index.is_file())
             self.assertEqual(metadata(), initial)
             (self.repo / "src/new.py").write_text("drift")
             self.assertEqual(self.action(run)["state"], "HOLD")
@@ -245,6 +291,9 @@ class FlowTests(unittest.TestCase):
         FLOW.save_run(path, state)
         self.assertIn("4.0.1", self.run_flow("status", "--run", run, expect=2)["error"])
         state["policy"] = 7
+        FLOW.save_run(path, state)
+        self.assertIn("4.1.0", self.run_flow("status", "--run", run, expect=2)["error"])
+        state["policy"] = 8
         state["workflow_sha256"] = "wrong"
         FLOW.save_run(path, state)
         self.assertIn("HOLD", self.run_flow("status", "--run", run, expect=2)["error"])
@@ -284,11 +333,11 @@ class FlowTests(unittest.TestCase):
         self.writer(run)
         fp = self.freeze(run)
         self.assertTrue(self.action(run)["parallel_allowed"])
-        self.vote(run, "invalid", expect=2)
-        self.vote(run, fp, session="writer", expect=2)
+        self.vote(run, "invalid", expect=2, fail_at="decide", error_contains="fingerprint mismatch")
+        self.vote(run, fp, session="writer", expect=2, fail_at="start", error_contains="reused across roles")
         self.vote(run, fp, "second")
         self.assertFalse(self.accept(run)["accepted"])
-        self.vote(run, fp, session="second", expect=2)
+        self.vote(run, fp, session="second", expect=2, fail_at="start", error_contains="reused across roles")
         self.vote(run, fp)
         self.assertTrue(self.accept(run)["accepted"])
 
@@ -314,7 +363,7 @@ class FlowTests(unittest.TestCase):
             text = Path(packet["packet"]).read_text()
             self.assertEqual("delta.diff" in text, session == "primary")
             self.assertIn("wrong output", text)
-        self.vote(run, fp, expect=2)
+        self.vote(run, fp, expect=2, fail_at="decide", error_contains="fingerprint mismatch")
         self.vote(run, second)
         path, _ = FLOW.load_run(run, self.repo)
         before = path.read_bytes()
@@ -344,7 +393,8 @@ class FlowTests(unittest.TestCase):
         run = self.init()
         self.triage(run, write_scopes=2)
         self.writer(run, scope="src/a", release=False, child="one")
-        self.writer(run, "other", "src/a/b", release=False, expect=2, child="two")
+        self.writer(run, "other", "src/a/b", release=False, expect=2, fail_at="decide",
+                    error_contains="overlapping", child="two")
         self.observe(run, "recover", task="t", evidence="r", exited=True, expect=2)
         self.release(run, "writer")
         self.observe(run, "uncertain", request="x")
@@ -360,7 +410,10 @@ class FlowTests(unittest.TestCase):
         self.triage(run, task_types=["data_loss"])
         self.writer(run)
         fp = self.freeze(run)
-        self.observe(run, "start", role="second_review", session="second", dispatch="d-second",
+        dec2 = self.run_flow("decide", "--run", run, "--role", "second_review",
+                             "--writer", "gpt-6.3-astra", "--fingerprint", fp)
+        self.observe(run, "start", role="second_review", decision_id=dec2["decision_id"],
+                     session="second", dispatch="d-second",
                      model="claude-opus-5-5", effort="high", approval="approved", fingerprint=fp)
         self.vote(run, fp, verdict="FAIL")
         self.observe(run, "fix", expect=2)
@@ -409,16 +462,77 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.freeze(run), tree)
 
     def test_fallback_and_identity(self):
+        # Standard profile: when Sonnet is unavailable before build, paired planning routes build to Sol
+        # so fresh Astra high can serve as fallback reviewer without self-reviewing.
         run = self.init()
         self.triage(run, feature=True)
+        self.observe(run, "quota_block", quota_scope="model", model="claude-sonnet-5-5",
+                     reason="usage_limit_reached", evidence="q-sonnet-std")
         self.writer(run)
         fp = self.freeze(run)
-        args = {"role": "review", "session": "fresh", "dispatch": "d-fresh", "approval": "ok",
-                    "fingerprint": fp, "model": "gpt-6.3-astra", "effort": "high"}
+        dec = self.run_flow("decide", "--run", run, "--role", "review", "--fallback", "--fingerprint", fp)
+        args = {"role": "review", "decision_id": dec["decision_id"], "session": "fresh",
+                "dispatch": "d-fresh", "approval": "ok",
+                "fingerprint": fp, "model": "gpt-6.3-astra", "effort": "high"}
         self.observe(run, "start", **args, fallback="429", expect=2)
         self.observe(run, "start", **args, fallback="transfer_denied")
         self.vote(run, fp, session="fresh", start=False)
         self.assertTrue(self.accept(run)["accepted"])
+
+    def test_economy_fallback_and_identity(self):
+        run = self.init("--profile", "economy")
+        self.triage(run, feature=True)
+        self.writer(run)
+        fp = self.freeze(run)
+        dec = self.run_flow("decide", "--run", run, "--role", "review", "--fallback", "--fingerprint", fp)
+        args = {"role": "review", "decision_id": dec["decision_id"], "session": "fresh",
+                "dispatch": "d-fresh", "approval": "ok",
+                "fingerprint": fp, "model": "gpt-6.3-astra", "effort": "high"}
+        self.observe(run, "start", **args, fallback="429", expect=2)
+        self.observe(run, "start", **args, fallback="transfer_denied")
+        self.vote(run, fp, session="fresh", start=False)
+        self.assertTrue(self.accept(run)["accepted"])
+
+    def test_begin_rejects_bad_fingerprint_and_overlapping_child_scope_directly(self):
+        # 1. Direct begin() rejection of bad fingerprint using an already created review decision
+        run = self.init()
+        self.triage(run, feature=True)
+        self.writer(run)
+        fp = self.freeze(run)
+        dec_r = self.run_flow("decide", "--run", run, "--role", "review", "--fingerprint", fp)
+        err_fp = self.observe(run, "start", role="review", decision_id=dec_r["decision_id"],
+                              session="s-rev", dispatch="d-rev",
+                              model=dec_r["selected"]["model"], effort=dec_r["selected"]["effort"],
+                              approval="approved", fingerprint="wrong-fp", expect=2)["error"]
+        self.assertIn("require current passing checks", err_fp)
+        # Complete run cleanly so repo has no unresolved writes
+        self.observe(run, "start", role="review", decision_id=dec_r["decision_id"],
+                     session="s-rev", dispatch="d-s-rev",
+                     model=dec_r["selected"]["model"], effort=dec_r["selected"]["effort"],
+                     approval="approved", fingerprint=fp)
+        self.vote(run, fp, session="s-rev", start=False)
+        self.assertTrue(self.accept(run)["accepted"])
+
+        # 2. Direct begin() rejection of overlapping child scope / duplicate child ID using valid decisions
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-qm", "after-part1")
+        run2 = self.init()
+        self.triage(run2, write_scopes=2)
+        dec_a = self.run_flow("decide", "--run", run2, "--role", "build", "--scope", "src/a")
+        dec_b = self.run_flow("decide", "--run", run2, "--role", "build", "--scope", "src/b")
+        self.observe(run2, "start", role="build", decision_id=dec_a["decision_id"],
+                     session="s-a", dispatch="d-a", scope=["src/a"], child="child-a",
+                     model=dec_a["selected"]["model"], effort=dec_a["selected"]["effort"], approval="ok")
+        err_ov = self.observe(run2, "start", role="build", decision_id=dec_b["decision_id"],
+                              session="s-b", dispatch="d-b", scope=["src/a/sub"], child="child-b",
+                              model=dec_b["selected"]["model"], effort=dec_b["selected"]["effort"],
+                              approval="ok", expect=2)["error"]
+        self.assertIn("overlapping", err_ov)
+        err_dup_child = self.observe(run2, "start", role="build", decision_id=dec_b["decision_id"],
+                                     session="s-b", dispatch="d-b", scope=["src/b"], child="child-a",
+                                     model=dec_b["selected"]["model"], effort=dec_b["selected"]["effort"],
+                                     approval="ok", expect=2)["error"]
+        self.assertIn("overlapping", err_dup_child)
 
     def test_owner_and_inline(self):
         self.run_flow("init", "--owner", "test", "--objective", "x", "--check", "true",
@@ -520,7 +634,8 @@ class FlowTests(unittest.TestCase):
         self.start_inline(run)
         fp = self.freeze(run)
         self.assertFalse(self.accept(run)["accepted"])
-        self.vote(run, fp, session="owner", expect=2)
+        self.vote(run, fp, session="owner", expect=2, fail_at="start",
+                  error_contains="conductor cannot act as a worker")
         self.vote(run, fp, vote_error=2)
         self.vote(run, fp, start=False, qa=("--qa", "browser", "--qa-until", "4102444800"))
         self.assertTrue(self.accept(run)["accepted"])
@@ -585,7 +700,7 @@ class FlowTests(unittest.TestCase):
         (self.repo / "src/new.py").write_text("fixed")
         next_fp = self.freeze(run)
         self.assertNotEqual(fp, next_fp)
-        self.vote(run, fp, expect=2)
+        self.vote(run, fp, expect=2, fail_at="decide", error_contains="fingerprint mismatch")
         self.assertFalse(self.accept(run)["accepted"])
         self.vote(run, next_fp)
         self.assertTrue(self.accept(run)["accepted"])
