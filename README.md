@@ -1,4 +1,4 @@
-# Coding Flow
+# ![Coding Flow](docs/assets/coding-flow-title-v5.png)
 
 [한국어 안내](README.ko.md) · [Operating rules](skills/coding-flow/SKILL.md) · [Diagrams](docs/assets/coding-flow.html) · [Changelog](CHANGELOG.md) · [Document index](#document-index)
 
