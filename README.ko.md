@@ -1,4 +1,4 @@
-# Coding Flow 사용 안내
+# ![Coding Flow](docs/assets/coding-flow-title-v5.png)
 
 [English](README.md) · [전체 문서](README.md#document-index) · [실행 규칙](skills/coding-flow/SKILL.md) · [변경 이력](CHANGELOG.md)
 
