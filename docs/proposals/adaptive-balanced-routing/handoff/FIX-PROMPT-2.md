@@ -1,5 +1,7 @@
 Coding Flow Policy 8의 1차 수정분을 독립 재검토한 결과, 아직 해결되지 않은 문제가 3건 남았습니다. 모두 재현했습니다. 이 3건과 아래 정리 항목만 고치세요. 이미 해결된 F2~F6, S2, S3의 동작은 바꾸지 마세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 기준과 재현
 
 - 설계 기준: `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`

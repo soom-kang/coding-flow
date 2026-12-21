@@ -1,5 +1,7 @@
 # Coding Flow 토큰·시간 과다 문제 진단과 Lean 구조 제안
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 - 대상: `coding-flow` v3.0.0 (workflow policy 5)
 - 작성일: 2026-12-12
 - 반영: 패키지 v4.0.0(policy 6)에 구현했습니다. Astra는 6.3(`gpt-6.3-astra`)으로 올렸습니다.

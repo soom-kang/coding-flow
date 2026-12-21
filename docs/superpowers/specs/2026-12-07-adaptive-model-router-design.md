@@ -1,21 +1,23 @@
 # Coding Flow Policy 5 설계안
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 2026-12-07 KST · Policy 5 설계 및 운영 현황 · 기준 checkout `851249e` (v2.1.0, Policy 4)
 
 ## 목적과 기준선
 
 새 Run에서 승인된 Claude Code·Codex 구독의 사용량과 작업 난이도를 고려해 모델과 effort를 추천한다. M4 Max에서 다른 작업의 응답성을 보존하고, 추론 결과를 수락하는 책임은 기존 native worker와 coordinator에게 둔다. 다운로드한 두 RFC의 모델 순위, 메모리 추정과 절감률은 검증할 가설이다.
 
-- Policy 4의 YAML과 Task routing은 일반 구현에 Sol xhigh를 지정한다. Scheduling에는 같은 역할에 medium/high/xhigh 기준이 있다. Shadow에서 비교할 기준은 역할별 YAML과 Task routing의 xhigh이며, 기존 Run에 이미 내린 결정과 원래의 scheduling 문서는 그대로 보존한다. [역할 선언](../../../skills/coding-flow/references/v4/workflow.yaml) · [역할별 절차](../../../skills/coding-flow/references/v4/references/task-routing.md) · [스케줄링](../../../skills/coding-flow/references/v4/references/scheduling.md)
-- `opus_route.py`는 구버전의 independent review 입력도 받는다. Policy 5에서는 design에만 이 helper를 호출한다. Browser QA는 Task·Dispatch까지 묶는 별도 계약이 있어 기존 helper가 계속 소유한다. 두 helper의 CLI와 구버전 호출 경로를 보존한다. [Opus helper](../../../skills/coding-flow/scripts/opus_route.py) · [Browser QA helper](../../../skills/coding-flow/scripts/browser_qa.py)
-- 이 checkout에서 기존 unittest 33개가 통과했다. 저장소에는 12월 6일 Orca 1.4.291에서 수행한 native Browser QA, 통제된 denial로 유도한 동일 Task 복구, Policy 3 재개 결과가 있다. 이 기준선을 잡을 당시 새 라우터의 native 실행은 검증 전이었다. 이후 실제 Orca shadow Run의 배정과 추천을 검증했다. [기존 검증 기록](../../validation.md)
+- Policy 4의 YAML과 Task routing은 일반 구현에 Sol xhigh를 지정한다. Scheduling에는 같은 역할에 medium/high/xhigh 기준이 있다. Shadow에서 비교할 기준은 역할별 YAML과 Task routing의 xhigh이며, 기존 Run에 이미 내린 결정과 원래의 scheduling 문서는 그대로 보존한다. [역할 선언](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/v4/workflow.yaml) · [역할별 절차](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/v4/references/task-routing.md) · [스케줄링](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/v4/references/scheduling.md)
+- `opus_route.py`는 구버전의 independent review 입력도 받는다. Policy 5에서는 design에만 이 helper를 호출한다. Browser QA는 Task·Dispatch까지 묶는 별도 계약이 있어 기존 helper가 계속 소유한다. 두 helper의 CLI와 구버전 호출 경로를 보존한다. [Opus helper](https://github.com/soom-kang/coding-flow/blob/769bbb441654642993ffd1ec5d65b5cc49689d20/skills/coding-flow/scripts/opus_route.py) · [Browser QA helper](https://github.com/soom-kang/coding-flow/blob/851249eea389681c6363eaecda429687502da3c0/skills/coding-flow/scripts/browser_qa.py)
+- 이 checkout에서 기존 unittest 33개가 통과했다. 저장소에는 12월 6일 Orca 1.4.291에서 수행한 native Browser QA, 통제된 denial로 유도한 동일 Task 복구, Policy 3 재개 결과가 있다. 이 기준선을 잡을 당시 새 라우터의 native 실행은 검증 전이었다. 이후 실제 Orca shadow Run의 배정과 추천을 검증했다. [기존 검증 기록](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md)
 - 로컬 확인 결과는 Orca 1.4.293, Codex CLI 0.174.0, Claude Code 2.1.337, macOS 26.7.3, Apple M4 Max 및 물리 메모리 38,654,705,664 bytes다. Ollama 0.40.21의 loopback API가 응답했다. 확인 시점에 로드된 모델은 0개였고 제안서의 두 q4_K_M 태그가 등록돼 있지 않았다. 이후 사용자가 알려준 두 태그는 같은 API에서 전체 digest와 설치 크기를 확인했다. 설치된 Codex가 생성한 protocol schema에 `rateLimitsByLimitId`, `usedPercent`, `resetsAt`이 있다. 이 시점에는 구독 잔여량, 현재 계정의 모델 접근권한, 로컬 추론 성능을 측정하지 않았다. 후속 로컬 실측은 검증 기록에 남겼다.
 
 ## 구현 결과
 
-초기 배포는 새 Run의 기본값을 `shadow`로 뒀다. `2.2.0-dev.3`부터는 `balanced`가 기본이며 신규 Run에서 `shadow`를 명시적으로 선택할 수 있다. 라우터는 읽기 전용 JSON 결정을 출력하고, 실제 실행은 Coordinator가 Orca native 절차로 처리한다. 기본 역할, 스케줄, 속도와 복구 기준은 Policy 4를 사용한다. [라우터 계약과 재현 예제](../../../skills/coding-flow/references/adaptive-router.md)
+초기 배포는 새 Run의 기본값을 `shadow`로 뒀다. `2.2.0-dev.3`부터는 `balanced`가 기본이며 신규 Run에서 `shadow`를 명시적으로 선택할 수 있다. 라우터는 읽기 전용 JSON 결정을 출력하고, 실제 실행은 Coordinator가 Orca native 절차로 처리한다. 기본 역할, 스케줄, 속도와 복구 기준은 Policy 4를 사용한다. [라우터 계약과 재현 예제](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/adaptive-router.md)
 
-Quota 수집은 coordinator가 독립적으로 바인딩한 관측을 주입하는 경계에서 끝난다. 로컬 sampler는 확인하지 못한 센서를 unknown으로 반환한다. 배포 패키지의 추론 경로는 오프라인 fixture다. 별도의 실제 Orca shadow Run에서 배정과 추천을, Chrome을 사용하는 M4 Max에서 로컬 품질과 자원 조건을 측정했다. 전용 instance 접근 제어, 실제 구독 한도 및 자동 로컬 실행은 미검증이다. [오프라인 검증 결과](../../validation.md#policy-5-shadow)
+Quota 수집은 coordinator가 독립적으로 바인딩한 관측을 주입하는 경계에서 끝난다. 로컬 sampler는 확인하지 못한 센서를 unknown으로 반환한다. 배포 패키지의 추론 경로는 오프라인 fixture다. 별도의 실제 Orca shadow Run에서 배정과 추천을, Chrome을 사용하는 M4 Max에서 로컬 품질과 자원 조건을 측정했다. 전용 instance 접근 제어, 실제 구독 한도 및 자동 로컬 실행은 미검증이다. [오프라인 검증 결과](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#policy-5-shadow)
 
 ## Approaches
 
@@ -60,9 +62,9 @@ Shadow에서 R1/R2 구현의 집행에는 기존 Sol xhigh 경로를 적용한�
 
 ## M4 Max에서의 Ollama
 
-운영자가 승인된 비민감 로그를 Qwen에 보내고 지정한 사람이 초안을 원문과 대조하는 수동 절차를 사용한다. 현재 Local Adapter는 이 제약을 검사하는 오프라인 fixture를 제공한다. 실제 자동 추론은 꺼져 있다. [수동 실행과 검토 절차](../../../skills/coding-flow/references/local-runtime.md)
+운영자가 승인된 비민감 로그를 Qwen에 보내고 지정한 사람이 초안을 원문과 대조하는 수동 절차를 사용한다. 현재 Local Adapter는 이 제약을 검사하는 오프라인 fixture를 제공한다. 실제 자동 추론은 꺼져 있다. [수동 실행과 검토 절차](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/local-runtime.md)
 
-- 레지스트리에는 `qwen3.5:4b-mlx`(로그 요약)만 둔다. Chrome을 사용한 확장 시험에서 Qwen은 4K로 6건을 완료했고 로그 사실 14/15를 보존했다. MiMo는 8K·4K·2K 로딩에서 압력 경고가 발생했다. 문서 초안의 기한 누락과 02시대 오역도 확인돼 로컬 문서 및 단위 테스트 초안을 플랜에서 제외했다. [확장 시험](../../validation.md#expanded-korean-sample-with-chrome-running) 승인된 전용 loopback instance, 실제 digest와 모델별 검증 기록을 요구한다. 공유 instance에서 빈 `/api/ps`를 읽은 것만으로 전용 사용권이 성립하지 않는다. [Ollama loaded models](https://docs.ollama.com/api/ps)
+- 레지스트리에는 `qwen3.5:4b-mlx`(로그 요약)만 둔다. Chrome을 사용한 확장 시험에서 Qwen은 4K로 6건을 완료했고 로그 사실 14/15를 보존했다. MiMo는 8K·4K·2K 로딩에서 압력 경고가 발생했다. 문서 초안의 기한 누락과 02시대 오역도 확인돼 로컬 문서 및 단위 테스트 초안을 플랜에서 제외했다. [확장 시험](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#expanded-korean-sample-with-chrome-running) 승인된 전용 loopback instance, 실제 digest와 모델별 검증 기록을 요구한다. 공유 instance에서 빈 `/api/ps`를 읽은 것만으로 전용 사용권이 성립하지 않는다. [Ollama loaded models](https://docs.ollama.com/api/ps)
 - 정상 memory pressure, 60초간 swap 증가 없음, nominal thermal, 최근 10초 GPU 측정, 검증된 가용 메모리 추정과 host 일치가 필요하다. Qwen의 비교 기준은 여유 14 GiB 이상과 GPU 30% 미만이다. 필수 관측이 10초 이상 지났거나 unknown, 사용자 busy, build·영상·Browser QA 부하이면 local을 제외한다. 수집기는 요청 시 읽기 전용으로 작동하며 사용할 수 없는 센서는 unknown이다.
 - 단일 사용자 Mac의 모든 Run이 공유하는 OS lock 한 개로 요청을 직렬화한다. 승인된 전용 instance만 대상으로 lock 획득 후 자원과 모델을 재확인한다. 다른 macOS 사용자나 다른 프로세스까지 배타적 사용을 보장할 수 없는 instance는 제외한다. HTTP 전송 전 지속 가능한 in-flight 표식을 기록한다. 프로세스가 죽어 lock이 풀려도 표식이 남도록 한다. 연결 종료·timeout·응답 유실 시 다음 요청을 차단하고 관리자가 전용 instance의 종료 또는 해당 요청의 종료를 확인한 뒤에만 해제한다.
 - 현재 설치에서 검증된 배타성 수단은 없다. 최초 배포는 실제 HTTP 추론을 기본 차단하고 테스트에서 격리된 전송 대역을 주입한다. 실제 기기 PoC를 열려면 운영자가 준비한 전용 endpoint의 접근 제어가 adapter만 허용하는지 확인한다. Adapter를 통한 요청 성공과 lock에 참여하지 않는 별도 client의 직접 접속 거절을 함께 관측해 host, endpoint, instance/process 시작 식별자, 접근 제어 revision에 묶어 기록한다. 재시작·설정 변경 시 재검증한다. 기본 공유 포트, 다른 포트 번호, 자기 선언 플래그만으로는 이 기록을 만들 수 없다. 설치 환경에서 이를 입증할 수 없으면 기기 PoC는 보류한다.

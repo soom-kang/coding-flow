@@ -1,5 +1,7 @@
 Coding Flow Policy 8의 2차 수정분을 독립 재검토한 결과, 새 결함 2건과 저장소 판별 공백 2건, 테스트 공백 1건이 남았습니다. 이 다섯 가지만 고치세요. N1~N3, 정책 판단 2건, 1차 결함 F1~F6의 해결 동작은 바꾸지 마세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 기준과 재현
 
 - 설계 기준: `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`

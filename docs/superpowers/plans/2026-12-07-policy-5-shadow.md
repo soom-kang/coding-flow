@@ -1,5 +1,7 @@
 # Policy 5 shadow implementation plan
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 [Approved design](../specs/2026-12-07-adaptive-model-router-design.md)
 
 Extend both existing skills using Python's standard library. Keep native scheduling, provider authentication and all remote state outside the recommendation path.

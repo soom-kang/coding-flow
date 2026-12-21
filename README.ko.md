@@ -1,83 +1,73 @@
-![Coding Flow 워드마크와 두 경로가 리뷰에서 만나는 모습](docs/assets/coding-flow-title.jpg)
+# Coding Flow 사용 안내
 
-[English](README.md) · **한국어** · [v4.2.0 다운로드](https://github.com/soom-kang/coding-flow/releases/tag/v4.2.0) · [변경 기록](CHANGELOG.md)
+[English](README.md) · [전체 문서](README.md#document-index) · [실행 규칙](skills/coding-flow/SKILL.md) · [변경 이력](CHANGELOG.md)
 
-# Coding Flow 4.2 · Adaptive Balanced Routing
+Coding Flow는 Orca에서 기획, 구현, 검토를 서로 다른 세션에 맡깁니다. 사용자는 처음 요청한 대화에서 변경 내용과 확인 결과, 아직 확인하지 못한 범위를 받아 봅니다.
 
-Orca에서 **Astra 6.3**이 작업 범위와 위험을 판단하고, 작성자와 독립 검토자를 한 쌍으로 계획해 고정된 후보를 검증합니다. 기존 검사로 확인할 수 있는 저위험 수정은 S로 처리할 수 있습니다. M과 L은 Codex가 구현하고, Run에 AGY 전송 승인이 있으면 일반(비UI) 필수 검토를 AGY(`gemini-4-neon`)에 맡기며 미승인·불가 시 Claude Sonnet으로 대체합니다.
+5.0.0의 정책 ID는 `adaptive-planning-v1`입니다. Orca가 작업을 배정하고 기획 책임자(Lead)가 대화에 진행 상태와 판정을 기록합니다. 별도 Python 실행기가 규칙을 강제하지는 않습니다.
 
-**Policy 8 기본값**은 `--profile standard`, 구현 위임, Standard 속도입니다. `--profile economy`는 `init` 시 Run별로 선택해 고정합니다. **Neon의 리뷰 품질과 Policy 8의 토큰·시간·한도 절감 효과는 실환경에서 측정하지 않았으므로 절감 효과를 주장하지 않습니다.**
+## 처음 시작할 때
 
-[시작하기](#시작하기) · [아키텍처](#아키텍처) · [등급 판정](#등급-판정) · [절약 구성과 실험 옵션](#절약-구성과-실험-옵션) · [실행과 복구](#실행과-복구)
+1. Orca에서 작업할 Git 프로젝트를 엽니다. `orca-cli`와 `orchestration` 스킬, Codex와 Claude를 사용할 수 있는지 확인합니다.
+2. [coding-flow 폴더](skills/coding-flow)를 `~/.agents/skills/` 아래에 복사합니다. 이미 설치했다면 [교체 절차](#기존-버전을-교체할-때)를 먼저 따릅니다.
+3. 새 세션에서 GPT-6.3 Astra **high**를 선택합니다. 기존 **xhigh** 세션도 사용할 수 있습니다.
+4. 원하는 결과와 변경하지 않을 범위를 함께 적습니다.
 
-## 시작하기
+> $coding-flow 주문 목록에 상태 필터를 추가해 주세요. 새로고침해도 선택을 유지하고 기존 API는 그대로 두세요.
 
-1. Git과 Node.js 22.20.0 이상을 준비하고 이 저장소의 루트에서 실행합니다.
+이 요청에서는 Astra와 Opus가 각각 기획안을 만듭니다. Lead가 두 안을 종합하면 Coder가 구현합니다. Reviewer는 변경된 코드를 검토하고 별도 QA 세션은 브라우저에서 상태를 선택한 뒤 새로고침해 결과를 확인합니다.
 
-   ```sh
-   npx skills add ./skills --global --skill coding-flow --agent codex claude-code
-   ```
+반면 버튼 문구만 바꾸고 교체할 표현도 정해져 있다면 Lead가 혼자 기획합니다. 이때도 화면 변경이므로 독립 리뷰와 QA를 거칩니다. 명령어 사용법만 물어보면 작업이 시작되지 않습니다.
 
-   프로젝트에만 설치하려면 대상 프로젝트에서 `./skills`를 이 저장소의 `skills` 절대 경로로 바꾸고 `--global`을 생략합니다. 오프라인 설치 시에는 [릴리스 파일의 체크섬](docs/validation.md#verify-a-release-download)을 확인하세요.
+## 기획과 검토에 누가 참여하나요?
 
-2. Orca에서 대상 Git 프로젝트를 열고 Codex **`gpt-6.3-astra` · `high`**를 선택합니다. 기존 `xhigh` 세션도 허용합니다. Python 3.10+, Orca CLI와 `orchestration` 스킬, 배정될 모델의 사용 권한이 필요합니다. AGY 후보(`--agent antigravity --model gemini-4-neon --effort high`, `gemini-4-hydrogen`)는 `init` 시 `--agy-approval <승인 ID>`를 지정한 경우에만 포함됩니다. Fast는 해당 작업에서 명시적으로 요청한 경우에만 사용합니다.
+![Lead가 기획을 확정하면 Coder가 구현합니다. Lead는 독립 리뷰와 필요한 QA 결과를 확인한 뒤 승인합니다.](docs/assets/architecture-ko.svg)
 
-3. 아래처럼 원하는 동작과 수용 기준을 함께 요청합니다. 텍스트 명령을 스킬에 연결한 Orca 채팅에서는 `/coding-flow`도 사용할 수 있습니다.
-
-   ```text
-   $coding-flow CLI에서 빈 라벨이나 공백뿐인 라벨은 종료 코드 2로 거부해 주세요.
-   정상 라벨은 앞뒤 공백까지 그대로 출력하고 기존 CLI 검사로 확인해 주세요.
-   ```
-
-> **제한된 환경에서는 요청 전에 권한을 확인하세요.** 테스트한 macOS `workspace-write` 환경에서 Git 메타데이터 쓰기와 Orca 런타임 연결이 각각 거부됐습니다. [외부 증거 경로](docs/validation.md#sandbox-storage-and-access--2026-12-14)는 Git 쓰기 문제를 해결합니다. Orca 연결이 `EPERM`으로 차단되면 실행을 중단하세요.
-
-## 아키텍처
-
-[![Astra가 작성자와 필수 검토자를 쌍으로 계획하고 worker-start 전에 결정과 시작 의도를 고정합니다. 후보를 고정·검사한 뒤 필수 리뷰를 거쳐 수용하고, 미해결 작성 변경은 Run 색인으로 확인해 보류합니다.](docs/assets/architecture-ko.svg)](docs/assets/architecture-ko.svg)
-
-- **조정** — Astra가 [실행 정책](skills/coding-flow/workflow.yaml)으로 후보를 읽기 전용(`flow route`)으로 확인하고, 모든 `worker-start` 전에 `decision_id`와 시작 의도를 저장(`flow decide`)합니다. 동시 실행 작업자는 최대 3명입니다.
-- **검증** — 작성자가 작업을 마치면 [flow.py](skills/coding-flow/scripts/flow.py)가 Git 트리 지문을 고정하고 `origin_tree` 기준 전체 diff를 만듭니다. effort가 달라도 같은 모델은 자기 변경을 검토할 수 없습니다.
-- **전달** — 누적 작성 이력 기준 필수 리뷰, 검사, 해당하는 QA와 승인을 확인하고 `accept`가 `accepted: true`를 반환하면 원래 채팅에 결과를 전달합니다. 외부 전송, 커밋, 푸시, 배포는 별도 승인이 필요합니다.
-
-## 등급 판정
-
-[![Critical 위험을 먼저 확인하고, 여러 작업 범위나 복잡한 계약 또는 미결 설계가 있으면 L입니다. 나머지는 S 조건을 모두 충족하면 S, 아니면 M입니다.](docs/assets/routing-ko.svg)](docs/assets/routing-ko.svg)
-
-아래는 모든 실험을 끈 Policy 8 배정입니다. **Critical은 추가 보호가 필요한 L**입니다. 작업 중 위험이 커지면 쓰기를 멈추고 다시 분류하며, 한 Run 안에서 등급을 낮출 수 없습니다.
-
-| 등급 | 기본 작성 (`standard`) | 절약 구성 작성 (`economy`) | 검사 후 필수 검토 |
-| --- | --- | --- | --- |
-| **S** | `gpt-6.2-sol medium` | `gemini-4-hydrogen high` (AGY 승인·비테스트 3개 이하 파일 확인 시, 아니면 M으로 상향) | 기존 검사. Hydrogen 작성 시 `claude-sonnet-5-5 high` 추가 |
-| **M** | `gpt-6.3-astra medium` | `gpt-6.2-sol high` | `gemini-4-neon high` (AGY 미승인 또는 AGY 작성 이력 시 `claude-sonnet-5-5 high`) |
-| **L** | `gpt-6.3-astra high` | `gpt-6.2-sol xhigh` | `gemini-4-neon high` (AGY 미승인 또는 AGY 작성 이력 시 `claude-sonnet-5-5 high`) |
-| **M / L UI 변경** | 등급별 작성자 | 등급별 작성자 | `claude-sonnet-5-5 high`와 [Playwright QA](skills/coding-flow/references/review-qa.md) |
-| **Critical (L)** | `gpt-6.3-astra xhigh` | 적용하지 않음 (`gpt-6.3-astra xhigh`) | `claude-sonnet-5-5 high`(UI QA 포함)와 `claude-opus-5-5 high` |
-
-설계 결정이 구현을 막을 때만 Opus 5.5 `high`가 L/Critical 설계에 참여합니다(Critical 설계는 대체 없이 HOLD). 선택 지원(UI 변경 시 `gpt-6.1-terra` 캡처 우선, 원인 불명이고 로컬 검색으로 좁히지 못한 M/L은 작성 전 `gemini-4-hydrogen` 탐색 1회)은 수용권이 없으며 불가 시 생략합니다. 조율자가 재현해 `confirm_finding`으로 기록한 결함만 후보를 `FAIL`로 바꿉니다.
-
-## 절약 구성과 실험 옵션
-
-- `--profile economy`는 `flow init` 시 지정해 Run binding에 고정합니다. `inline_s`, `inline_m`, `parallel_review`, `delta_review`, `astra_build` 실험과 함께 켜면 거절됩니다. AGY 작성 이력이 있는 Run(승계 포함)에서도 같은 실험과 Gemini 검토·선택 지원이 제외됩니다.
-- 기존 실험 옵션(`astra_build`, `inline_s`, `inline_m`, `parallel_review`, `delta_review`)은 모두 **기본 OFF**를 유지합니다. [직접 구현 조건](skills/coding-flow/references/inline.md)을 참고하세요.
-
-## 실행과 복구
-
-[조정 명령](skills/coding-flow/references/conductor.md)의 `flow preflight`는 Run을 만들지 않고 저장 경로와 Git 스냅샷을 점검합니다. 확인된 `usage_limit_reached`, `spend_limit_reached`, `model_unavailable` 한도만 범위(`model`, `pool`, `provider`, `unknown`, `global`)별로 기록하고 새 가용성 증거로만 해제합니다. 일반 `429`와 통신 단절은 한도로 처리하지 않습니다. Codex 공유 한도와 범위 불명 Codex 한도는 Run을 `HOLD`합니다.
-
-| 상태 | 다음 행동 |
+| 상황 | 담당 모델과 역할 |
 | --- | --- |
-| `HOLD` | 조율자 한도, 미확정 시작 의도, 다른 Run의 미해결 변경(아래 참고), 부분 쓰기(`--continues` + `--continue-approval` 승계 또는 `origin_tree` 복원 후 `discard`), 신원·승인·범위 충돌을 해결합니다. |
-| `BLOCKED` | 실행 환경 또는 만료된 QA 등 막힌 조건을 해결하고 새 근거를 확보합니다. |
-| `FAIL` | 기존 작성자에게 지적 사항(조율자가 재현한 `confirm_finding` 포함)을 전달합니다. 수정은 최대 두 차례이며 새 후보에 대해 다시 검증합니다. |
+| 해결법이 정해진 저위험 문구·스타일·버그 수정 | Astra가 단독으로 기획합니다. |
+| 그 밖의 작업 | Opus 5.5 medium이 Astra와 동시에 독립 기획합니다. 복잡한 작업, 구조 변경, Critical에는 high를 씁니다. |
+| 기술적 선택이 남아 구현을 시작할 수 없을 때 | 별도 Architect 세션에서 Opus 5.5 high가 설계 방향과 제약을 정합니다. |
+| 일반 비UI 작업 검토 | 사용자에게 해당 Run의 Google Antigravity 전송 승인을 받고 설정을 확인한 경우에만 Neon 4 high를 씁니다. 그 외에는 Sonnet 5.5 high가 맡습니다. |
+| UI 검토 | Sonnet 5.5 high가 코드를 검토합니다. |
+| Critical 검토 | UI 여부와 관계없이 Sonnet 5.5 high와 Opus 5.5 high가 독립적으로 검토하고 둘 다 승인해야 합니다. |
+| 모든 UI 변경 또는 기존 검사로 확인되지 않는 핵심 흐름 | 별도 Sonnet 5.5 high 세션에서 실제 동작을 확인합니다. |
 
-**미해결 변경 보호.** 같은 Git 저장소의 Policy 8 Run은 모두 `<common>/coding-flow/run-index.json`에 기록됩니다. 수용·승계·폐기되지 않은 작성 변경이나 확정되지 않은 작성자 시작 의도가 남아 있으면 다음 명령이 `HOLD`합니다.
+## 구현 모델은 어떻게 정하나요?
 
-- `flow init`: `--continues` 없이 새 Run을 만들 때. 작업 폴더, 저장소 위치, 증거 폴더 설정을 바꿔도 같습니다.
-- `flow init --continues`: 승계할 Run의 계보 밖에 미해결 Run이 있을 때.
-- `flow candidate`, `flow accept`: 같은 작업 폴더에 다른 미해결 Run이 있을 때.
+![위에서부터 Critical, 복잡한 작업이나 인프라, 단독 기획 대상 순으로 확인하고 나머지 작업에는 Astra medium을 배정합니다.](docs/assets/routing-ko.svg)
 
-작업 폴더 하나에는 Run을 하나만 진행하고, 승계는 `HOLD` 메시지에 적힌 Run에만 합니다. 읽을 수 없는 색인 항목은 사용자 승인을 받아 `flow index-resolve --run <id> --resolve-approval <id>`로 정리합니다. 남은 잠금 파일은 소유 프로세스가 끝났는지 확인한 뒤 `flow index-unlock --approval <id>`로 해제합니다. 저장소를 옮겼거나 강제 종료된 뒤의 복구 절차는 [조정 명령](skills/coding-flow/references/conductor.md)에 있습니다.
+결제·정산, 인증·권한, 데이터 손실 위험, 동시성·정합성 문제, 운영에 큰 영향을 주는 변경은 Critical로 분류합니다. 여러 계층을 함께 수정하거나 여러 상태 전이 또는 부분 실패 복구를 다루면 복잡한 작업에 해당합니다.
 
-진행 중인 Policy 7 Run은 `v4.1.0`으로, 이전 Run은 [원래 패키지·소유자·작업 공간](skills/coding-flow/references/legacy.md)에서 마칩니다. [로컬 계측](skills/coding-flow/references/metrics.md)은 검증된 사용량 기록을 집계합니다. [검증 기록](docs/validation.md)에서 오프라인 검사와 미측정 실환경 검증 항목을 확인할 수 있습니다.
+## 검증 코드는 언제 추가하나요?
 
-[스킬](skills/coding-flow/SKILL.md) · [위임 패킷](skills/coding-flow/references/packets.md) · [다이어그램 모음 HTML](docs/assets/coding-flow.html#architecture-ko) · [MIT 라이선스](LICENSE)
+**모든 역할에서 신규 테스트·검증 코드는 기본 0개입니다.** 임시 스크립트, mock, fixture, 브라우저 자동화 코드에도 같은 원칙을 적용합니다. 기존 필수 검사는 유지하고, 완료 조건마다 변경 내역 확인, 기존 검사, 직접 실행 중 충분한 방법을 고릅니다.
+
+사용자가 명시적으로 요청하거나 프로젝트 규칙이 요구할 때, 또는 중요한 위험이나 실제 회귀를 기존 방법으로 확인할 수 없을 때만 추가를 검토합니다. Coder가 이유를 한 줄로 설명하고 기존 사례를 먼저 보완합니다. QA는 직접 코드를 작성하지 않습니다. 테스트가 없다는 사실만으로 결함 판정을 내리지 않습니다.
+
+## 작업이 멈추거나 끝났을 때
+
+| 표시 | 의미와 다음 조치 |
+| --- | --- |
+| `worker_done` | 담당자가 보고를 마쳤습니다. Lead가 결과를 읽고 다음 단계를 정합니다. |
+| `FAIL` | 확인된 결함을 모아 담당 Coder에게 돌려보냅니다. QA와 후속 Run을 합쳐 최대 두 차례 수정합니다. |
+| `HOLD` | 위험도가 높아졌거나 일부만 저장됐거나 판정이 엇갈린 상태입니다. 변경을 보존하고 사용자 결정을 기다립니다. |
+| `BLOCKED` | 필수 역할, 실행 환경 또는 근거가 부족합니다. 원인을 해소한 뒤 해당 단계부터 재개합니다. |
+| `accepted: true` | 검토한 변경본이 그대로이고 완료 조건과 필수 검사를 충족했습니다. 필요한 모든 검토와 QA가 통과했으며 남은 문제가 없습니다. |
+
+`flow accept`는 Lead가 대화에 남기는 판정 이름입니다. 터미널에 입력할 필요가 없습니다. 커밋, 푸시, 배포는 자동으로 실행하지 않습니다.
+
+## 기존 버전을 교체할 때
+
+먼저 로컬 Run 목록을 조회합니다. 두 번째 명령의 `ID`를 확인할 Run의 실제 ID로 바꿉니다.
+
+```sh
+orca orchestration run-list --environment local --json
+orca orchestration run-show --id ID --environment local --json
+```
+
+기존 설치본이 필요한 Run이 있거나 상태가 불명확하면 교체를 보류합니다. 진행 중인 Run은 원래 담당자, 작업 공간, 패키지로 이어갑니다.
+
+교체할 수 있다면 기존 폴더를 스킬 검색 경로 밖의 사용하지 않는 위치(예: `~/coding-flow-backups/previous`)로 옮깁니다. 이전 파일과 섞이지 않도록 새 폴더 전체를 복사한 뒤 새 세션을 시작합니다.
+
+[설계와 리뷰 기록](docs/superpowers/specs/2026-12-21-adaptive-planning-design-r2.md) · [그림 모아 보기](docs/assets/coding-flow.html) · [이전 버전 자료](docs/archive.md)

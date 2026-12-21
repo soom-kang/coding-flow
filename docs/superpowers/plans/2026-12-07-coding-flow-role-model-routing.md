@@ -1,5 +1,7 @@
 # Coding Flow 역할별 Shadow 구현 계획
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 [승인된 설계](../specs/2026-12-07-coding-flow-role-model-routing-design.md)
 
 1. 현재 base와 work 스킬을 따로 보존하고, 복원한 사본의 personal/work 핀과 원본 핀이 같은지 확인한다.

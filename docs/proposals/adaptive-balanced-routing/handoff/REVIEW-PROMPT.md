@@ -1,5 +1,7 @@
 현재 저장소의 커밋되지 않은 Coding Flow Policy 8 구현을 독립적으로 검토하세요. 파일은 수정하지 말고, commit, push, 실제 Orca Run, 다른 모델 호출도 하지 마세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 기준은 `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`입니다. 구현자의 설명이나 테스트 통과 보고를 근거로 삼지 말고 `git diff HEAD`, 미추적 파일, 관련 호출 코드를 직접 확인하세요.
 
 다음을 우선 확인하세요.

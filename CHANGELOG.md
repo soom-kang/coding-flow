@@ -1,5 +1,16 @@
 # Changelog
 
+[Documentation](README.md#document-index) · [Previous designs](docs/archive.md)
+
+## v5.0.0 — 2026-12-21
+
+- Coordinate local work through Orca with `adaptive-planning-v1`. The Lead combines independent drafts for all but settled low-risk fixes.
+- Delegate implementation and require independent review on every change. Use separate QA for UI and uncovered journeys. Critical changes need two reviewers.
+- Default to zero new tests or verification scripts. Keep mandatory checks and reuse evidence for unchanged inputs.
+- Retire the Python runner and policy files. The Lead records acceptance in chat. Finish existing Runs with their pinned installation before upgrading.
+
+Earlier entries describe their respective releases.
+
 ## v4.2.0 — 2026-12-18
 
 Policy 8 (Adaptive Balanced Routing).
@@ -33,8 +44,8 @@ Policy 6 (Lean). New Runs size each request and start only the sessions it needs
 - S, M and L tiers replace the fixed nine-stage route. S builds with Sol medium and accepts on check evidence; M builds with Sol high and gets a Sonnet high diff review; L adds parallel builds, and Opus design only when there are several write scopes or the design is unclear.
 - `scripts/flow.py` keeps Run state outside the candidate, computes minimum tiers and routes, writes one shared Context pack, renders worker packets, runs the recorded checks, fingerprints candidates by Git tree hash with `candidate.diff` and `delta.diff`, and gates acceptance on matching checks and review verdicts.
 - Review findings return to the same build Dispatch, re-review reads only the delta, and fixes stop after two rounds. Browser QA runs in the review session. Documentation runs only on request.
-- Breaking: policy 1-5 references, the adaptive router, Browser QA and evidence helpers are removed from the package. Finish older Runs on their original tag. [Legacy resume](skills/coding-flow/references/legacy.md)
-- In a dry-run comparison with v3.0.0 on two requests, the conductor planned 1 instead of 3 worker sessions for a bounded fix and used about 13% fewer planning tokens. Verified with unit tests on temporary Git repositories. No live Orca Run of policy 6 yet. [Validation](docs/validation.md#policy-6-lean)
+- Breaking: policy 1-5 references, the adaptive router, Browser QA and evidence helpers are removed from the package. Finish older Runs on their original tag. [Legacy resume](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/references/legacy.md)
+- In a dry-run comparison with v3.0.0 on two requests, the conductor planned 1 instead of 3 worker sessions for a bounded fix and used about 13% fewer planning tokens. Verified with unit tests on temporary Git repositories. No live Orca Run of policy 6 yet. [Validation](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#policy-6-lean)
 
 ## v3.0.0 — 2026-12-07
 
@@ -43,14 +54,14 @@ Policy 6 (Lean). New Runs size each request and start only the sessions it needs
 - Recommend an independent reviewer using the verified implementation model. Check that Git and CI evidence refers to the same candidate before technical acceptance.
 - Distribute a single Coding Flow skill and checkpoint requests for retired variants.
 - Bundle the base Policy 4 entry. Preserve isolated writers and the single same-Task recovery budget.
-- Limit the local plan to human-reviewed Qwen log summaries at 4K. Automated Ollama inference remains disabled. [Verification](docs/validation.md#expanded-korean-sample-with-chrome-running)
+- Limit the local plan to human-reviewed Qwen log summaries at 4K. Automated Ollama inference remains disabled. [Verification](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#expanded-korean-sample-with-chrome-running)
 
 ## v2.1.0 — 2026-12-06
 
 - New Runs use policy 4. Sonnet 5.5 high runs Browser QA with Playwright CLI. A confirmed scoped denial can route the same Task to GPT-6.1 Sol high.
 - Keep Standard speed unless the current task explicitly requests Fast and the native session can use it within the existing subscription.
 - Preserve policy 3's original browser procedure for resumption.
-- Check candidate, provider and browser evidence before technical acceptance. Recover on the original Task with the existing one-retry budget. [Native Orca verification](docs/validation.md#policy-4-native-orca-acceptance)
+- Check candidate, provider and browser evidence before technical acceptance. Recover on the original Task with the existing one-retry budget. [Native Orca verification](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#policy-4-native-orca-acceptance)
 
 ## v2.0.1 — 2026-12-06
 
@@ -61,7 +72,7 @@ Policy 6 (Lean). New Runs size each request and start only the sessions it needs
 ## v2.0.0 — 2026-12-04
 
 - New Runs use policy 3. Astra xhigh coordinates, Opus 5.5 plans with a scoped Astra fallback, and changes route to Sol or Astra by type. A fresh Astra reviews the integrated candidate. agy Hydrogen tests browser-facing behavior, and Sol medium writes the final document with `write-me` for Korean.
-- The local base Orca fixture reached final acceptance with seven tests, a fresh independent review and browser checks. [Validation and limitations](docs/validation.md#workflow-policy-3-local-acceptance)
+- The local base Orca fixture reached final acceptance with seven tests, a fresh independent review and browser checks. [Validation and limitations](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#workflow-policy-3-local-acceptance)
 
 ## v1.0.0 — 2026-12-03
 
@@ -69,13 +80,13 @@ First stable release. Install from `soom-kang/coding-flow` without a tag. New Ru
 
 - When a scoped Opus usage or spend limit is exhausted, or the model is unavailable, a fresh Astra worker can take design or independent review at the same effort. Sol xhigh still performs first review and tests on the standard route.
 - After launch, a model change uses the same Task's single automatic retry. Uncertain worker exit holds the Task until the coordinator can reconcile it.
-- Local Orca tests covered both fallback roles, isolated reviewer sessions, lost launch replies and retry exhaustion. A live spend denial on an externally owned terminal verified the hold on uncertain exit. Resumption after that specific incident remains unverified. [Run evidence](docs/validation.md#workflow-policy-2-on-orca-14287)
+- Local Orca tests covered both fallback roles, isolated reviewer sessions, lost launch replies and retry exhaustion. A live spend denial on an externally owned terminal verified the hold on uncertain exit. Resumption after that specific incident remains unverified. [Run evidence](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#workflow-policy-2-on-orca-14287)
 
 ## v0.1.0-beta.2 — 2026-12-01
 
 - Recover a `ready` Task after a confirmed worker process exit by starting a fresh Dispatch on the same Task. Eligible `failed` and `blocked` Tasks use `--retry-of`. Both paths share one automatic retry per Task.
 - Check prior Dispatches, reserved starts and surviving output before scheduling a ready Task. Record the original and replacement Dispatch IDs so a resumed coordinator can reconcile them.
-- In a local Orca 1.4.284 test, a targeted `SIGKILL` stopped the original worker. One recovery worker delivered one file. Checking the completed Task again produced no additional start. [Run evidence](docs/validation.md#same-task-recovery-after-a-confirmed-process-exit)
+- In a local Orca 1.4.284 test, a targeted `SIGKILL` stopped the original worker. One recovery worker delivered one file. Checking the completed Task again produced no additional start. [Run evidence](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#same-task-recovery-after-a-confirmed-process-exit)
 
 ## v0.1.0-beta.1 — 2026-12-01
 
@@ -86,4 +97,4 @@ First public package of Coding Flow for Orca, with workflow policy version 1.
 - Review findings return to Codex workers for fixes and verification against an identified candidate.
 - Includes English and Korean guides, tagged CLI installation and identical ZIP and `.skill` downloads with SHA-256 hashes.
 
-[Verification scope](docs/validation.md)
+[Verification scope](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md)

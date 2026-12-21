@@ -1,50 +1,30 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="routing-title routing-desc" id="routing-root">
-<title id="routing-title">Which tier applies?</title><desc id="routing-desc">Check critical risks and L triggers first, then choose S only when all its conditions hold, otherwise M.</desc>
-<defs>
-      <style>#routing-root { color: #1a2744; font-family: Geist,system-ui,sans-serif; }
-      #routing-root nav { display:flex;gap:20px;flex-wrap:wrap }
-      #routing-root a { color:#1b4f9c }
-      #routing-root section { margin:24px auto;border:1px solid #b7c3d4;break-inside:avoid }
-      #routing-root .diagram-container { overflow-x:auto;max-width:100% }
-      @media print {
-#routing-root .diagram-container { overflow:visible }
-      #routing-root nav { display:none }
-}</style><pattern id="routing-routing-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="0.85" fill="#b7c3d4" opacity=".54"/></pattern>
-<marker id="routing-routing-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#3d4f72"/></marker></defs>
-<rect x="0" y="0" width="960" height="600" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/>
-<rect x="0" y="0" width="960" height="600" fill="url(#routing-routing-dots)" stroke="none" stroke-width="1.5" rx="0"/>
-<rect x="40" y="64" width="880" height="1" fill="#b7c3d4" stroke="none" stroke-width="1.5" rx="0"/>
-<text x="40" y="44" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="26" font-weight="600" fill="#1a2744">Which tier applies?</text>
-<text x="920" y="42" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="13" font-weight="500" fill="#4a6285">CF  4.2.0    /    POLICY  08    /    02</text>
-<path d="M 440,128 H 552" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="476" y="100" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="496" y="115" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">YES</text>
-<path d="M 240,184 V 212" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="252" y="188" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="272" y="203" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">NO</text>
-<path d="M 440,268 H 552" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="476" y="240" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="496" y="255" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">YES</text>
-<path d="M 240,324 V 352" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="252" y="328" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="272" y="343" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">NO</text>
-<path d="M 440,408 H 552" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="476" y="380" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="496" y="395" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">YES</text>
-<path d="M 240,464 V 492" stroke="#3d4f72" stroke-width="2" fill="none" marker-end="url(#routing-routing-arrow)"/>
-<rect x="252" y="468" width="40" height="20" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><text x="272" y="483" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#3d4f72">NO</text>
-<polygon points="40,128 240,72 440,128 240,184" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.6"/>
-<text x="240" y="124" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="16" font-weight="600" fill="#1a2744">Critical risk?</text>
-<text x="240" y="145" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">e.g. billing or data loss</text>
-<rect x="552" y="84" width="368" height="88" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><rect x="552" y="84" width="368" height="88" fill="#1b4f9c" stroke="#1b4f9c" stroke-width="1.5" rx="6"/><text x="568" y="105" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#ffffff">L   /   CRITICAL</text><text x="568" y="132" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="19" font-weight="600" fill="#ffffff">Astra 6.3 · xhigh</text><text x="568" y="155" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#ffffff">Sonnet + Opus review</text>
-<polygon points="40,268 240,212 440,268 240,324" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.6"/>
-<text x="240" y="264" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="16" font-weight="600" fill="#1a2744">Multiple scopes, complex</text>
-<text x="240" y="285" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">contract or open design?</text>
-<rect x="552" y="224" width="368" height="88" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><rect x="552" y="224" width="368" height="88" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.5" rx="6"/><text x="568" y="245" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#4a6285">L   /   COMPLEX</text><text x="568" y="272" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="19" font-weight="600" fill="#1a2744">Astra 6.3 · high</text><text x="568" y="295" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">Neon/Sonnet review · design if blocked</text>
-<polygon points="40,408 240,352 440,408 240,464" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.6"/>
-<text x="240" y="404" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="16" font-weight="600" fill="#1a2744">Known fix, existing checks,</text>
-<text x="240" y="425" text-anchor="middle" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">one scope, ≤3 files, no UI?</text>
-<rect x="552" y="364" width="368" height="88" fill="#f4f7fb" stroke="none" stroke-width="1.5" rx="0"/><rect x="552" y="364" width="368" height="88" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.5" rx="6"/><text x="568" y="385" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#4a6285">S   /   KNOWN FIX</text><text x="568" y="412" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="19" font-weight="600" fill="#1a2744">Sol 6.2 · medium</text><text x="568" y="435" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">Checks only (economy: Hydrogen + Sonnet)</text>
-<rect x="40" y="492" width="400" height="52" fill="#f4f7fb" stroke="#3d4f72" stroke-width="1.5" rx="6"/>
-<text x="60" y="524" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#1a2744">M</text>
-<text x="96" y="524" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="17" font-weight="600" fill="#1a2744">Astra 6.3 med + Neon/Sonnet review</text>
-<text x="552" y="511" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="15" font-weight="500" fill="#3d4f72">M is the default when S lacks evidence.</text>
-<text x="552" y="535" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="15" font-weight="500" fill="#3d4f72">An existing tier cannot be lowered.</text>
-<rect x="40" y="560" width="880" height="1" fill="#b7c3d4" stroke="none" stroke-width="1.5" rx="0"/>
-<text x="40" y="585" text-anchor="start" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">YES = use this route      /      NO = continue down      /      UI changes require Playwright QA</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="routing-title routing-desc">
+<title id="routing-title">Choosing the Coder</title><desc id="routing-desc">Risk and complexity take priority over solo planning when selecting a Coder.</desc>
+<defs><marker id="routing-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3d4f72"/></marker></defs>
+<rect width="960" height="600" fill="#f4f7fb"/><text x="36" y="36" text-anchor="start" font-family="Geist Mono, monospace" font-size="13" font-weight="600" fill="#1b4f9c">CODING FLOW     /     5.0.0     +     02</text>
+<text x="36" y="78" text-anchor="start" font-family="Instrument Serif, Noto Serif KR, serif" font-size="33" font-weight="600" fill="#1a2744">Choosing the Coder</text>
+<path d="M440 156H592" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<text x="516" y="146" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="600" fill="#1b4f9c">YES</text>
+<path d="M440 296H592" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<text x="516" y="286" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="600" fill="#1b4f9c">YES</text>
+<path d="M440 436H592" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<text x="516" y="426" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="600" fill="#1b4f9c">YES</text>
+<path d="M248 208V244" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<path d="M248 348V384" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<path d="M248 488V508Q248 516 256 516H592" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-arrow)"/>
+<text x="284" y="231" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="500" fill="#1a2744">NO</text>
+<text x="284" y="371" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="500" fill="#1a2744">NO</text>
+<text x="508" y="506" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="500" fill="#1a2744">NO</text>
+<polygon points="248,104 440,156 248,208 56,156" fill="#fff" stroke="#3d4f72"/><text x="248" y="162" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="17" font-weight="600" fill="#1a2744">Critical?</text>
+<polygon points="248,244 440,296 248,348 56,296" fill="#fff" stroke="#3d4f72"/><text x="248" y="302" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="17" font-weight="600" fill="#1a2744">Complex or infra?</text>
+<polygon points="248,384 440,436 248,488 56,436" fill="#fff" stroke="#3d4f72"/><text x="248" y="442" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="17" font-weight="600" fill="#1a2744">Solo planning?</text>
+<rect x="592" y="116" width="328" height="80" rx="6" stroke="#1b4f9c" fill="#1b4f9c" /><text x="756" y="152" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="19" font-weight="600" fill="white">Astra 6.3 · xhigh</text>
+<text x="756" y="176" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="500" fill="white">Payments, access, integrity…</text>
+<rect x="592" y="256" width="328" height="80" rx="6" stroke="#3d4f72" fill="#fff" /><text x="756" y="292" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="19" font-weight="600" fill="#1a2744">Astra 6.3 · high</text>
+<text x="756" y="316" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="500" fill="#3d4f72">Cross-layer work, recovery…</text>
+<rect x="592" y="396" width="328" height="72" rx="6" stroke="#3d4f72" fill="#fff" /><text x="756" y="428" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="19" font-weight="600" fill="#1a2744">Sol 6.2 · medium</text>
+<text x="756" y="452" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="500" fill="#3d4f72">Settled low-risk fixes</text>
+<rect x="592" y="484" width="328" height="64" rx="6" stroke="#3d4f72" fill="#fff" /><text x="756" y="512" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="19" font-weight="600" fill="#1a2744">Astra 6.3 · medium</text>
+<text x="756" y="536" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="500" fill="#3d4f72">Other development</text>
+<path d="M36 556H924" stroke="#b7c3d4"/><text x="36" y="584" text-anchor="start" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="14" font-weight="500" fill="#3d4f72">First match wins. The Lead plans settled low-risk fixes alone and otherwise drafts alongside the Partner.</text>
+</svg>

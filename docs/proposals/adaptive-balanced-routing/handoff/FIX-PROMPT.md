@@ -1,5 +1,7 @@
 직전에 구현한 Coding Flow Policy 8에서 독립 검토로 확인된 결함 6건을 고치세요. 6건 모두 재현됐습니다. 새 기능을 추가하거나 설계를 바꾸지 말고, 결함 수정과 회귀 테스트만 하세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 기준과 재현
 
 - 설계 기준: `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`

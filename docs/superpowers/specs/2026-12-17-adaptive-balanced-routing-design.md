@@ -1,12 +1,14 @@
 # Coding Flow · Adaptive Balanced Routing
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 2026-12-17 KST 설계 · 2026-12-18 v4.2.0 구현(d7f3b9b) · Policy 8 · B 균형형 · 기준 77c2ff6, v4.1.0 Policy 7 · 독립 검토와 모델 최적화 반영 개정
 
 작동 구조는 [아키텍처 다이어그램](../../proposals/adaptive-balanced-routing/architecture.html)을 참고한다. 규칙이 다르면 이 문서가 우선한다.
 
 ## 목적과 대안
 
-완료된 요청 하나에 드는 토큰, 시간, 공급사별 한도를 함께 줄이면서 필수 검토를 유지한다. 구현은 Codex, 일반 독립 검토는 AGY, UI QA와 Critical 검토는 Claude가 맡는다. AGY를 Sol 장애 때만 쓰는 안은 Codex 공유 한도가 끝나면 조율자도 멈추므로 효과가 작아 제외했다. 자동 학습 라우팅은 비교 자료가 부족해 쓰지 않고 사전 승인된 역할 표만 사용한다. 모델 선택 근거와 수치는 [최적화 제안](../../proposals/adaptive-balanced-routing/OPTIMIZATION.md)에 있다. 공개 벤치마크는 후보 선정에만 쓰며 이 흐름의 절감 효과로 보지 않는다. 현재 기준은 [workflow.yaml](../../../skills/coding-flow/workflow.yaml), [flow.py](../../../skills/coding-flow/scripts/flow.py), [검토 계약](../../../skills/coding-flow/references/review-qa.md)이다.
+완료된 요청 하나에 드는 토큰, 시간, 공급사별 한도를 함께 줄이면서 필수 검토를 유지한다. 구현은 Codex, 일반 독립 검토는 AGY, UI QA와 Critical 검토는 Claude가 맡는다. AGY를 Sol 장애 때만 쓰는 안은 Codex 공유 한도가 끝나면 조율자도 멈추므로 효과가 작아 제외했다. 자동 학습 라우팅은 비교 자료가 부족해 쓰지 않고 사전 승인된 역할 표만 사용한다. 모델 선택 근거와 수치는 [최적화 제안](../../proposals/adaptive-balanced-routing/OPTIMIZATION.md)에 있다. 공개 벤치마크는 후보 선정에만 쓰며 이 흐름의 절감 효과로 보지 않는다. 현재 기준은 [workflow.yaml](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/workflow.yaml), [flow.py](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/scripts/flow.py), [검토 계약](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/references/review-qa.md)이다.
 
 ## 기본 배정표
 
@@ -117,7 +119,7 @@ Neon의 리뷰 품질과 이 배정의 절감 효과는 측정하지 않은 채 
 
 ## 구현에서 더한 안전장치
 
-v4.2.0 구현과 다섯 차례의 독립 검토에서 다음 규칙을 더했다. 세부 동작은 [조정 명령](../../../skills/coding-flow/references/conductor.md)을 따른다.
+v4.2.0 구현과 다섯 차례의 독립 검토에서 다음 규칙을 더했다. 세부 동작은 [조정 명령](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/references/conductor.md)을 따른다.
 
 - **시작 범위 대조:** build 작성자의 시작 범위는 decide에서 고정한 범위 안이어야 한다. release 때 범위 밖 변경이 있으면 수용하지 않고 HOLD한다.
 - **시작 요청 대조:** worker-start 요청 ID를 decision에 기록한다. 미실행 확정은 기록된 요청 ID와 Orca 대조 결과로만 한다.

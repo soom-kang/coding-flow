@@ -1,14 +1,16 @@
 # Coding Flow 역할별 모델 배정 개선 설계
 
+> 이전 버전 기록입니다. [현재 사용법](../../../README.ko.md) · [자료 목록](../../archive.md)
+
 2026-12-07 KST · Policy 5 역할별 추천과 Balanced 배정 · 기준 checkout `851249e`
 
 ## 목표와 현재 상태
 
 작업 종류별로 필요한 모델과 effort를 추천하고, 기존 Orca 실행·검증 기록과 대조한다. Coordinator가 검증 명령의 결과와 동결 후보의 증거를 바탕으로 최종 수락한다. 신규 추천을 실제 배정으로 전환하는 단계에는 역할별 품질·자원 검증과 별도의 정책 변경이 필요하다.
 
-- 변경 전 일반 구현의 실제 배정은 Sol xhigh였고, Shadow에서 R1/R2/R3를 각각 medium/high/xhigh로 추천했다. 설계와 Browser QA의 provider 거절은 각각 기존 전용 helper가 처리한다. 독립 리뷰의 실제 배정은 fresh Astra xhigh다. 변경 전 회귀 테스트 69개가 통과했다. [현재 역할 설정](../../../skills/coding-flow/workflow.yaml) · [라우터](../../../skills/coding-flow/scripts/adaptive_route.py)
+- 변경 전 일반 구현의 실제 배정은 Sol xhigh였고, Shadow에서 R1/R2/R3를 각각 medium/high/xhigh로 추천했다. 설계와 Browser QA의 provider 거절은 각각 기존 전용 helper가 처리한다. 독립 리뷰의 실제 배정은 fresh Astra xhigh다. 변경 전 회귀 테스트 69개가 통과했다. [현재 역할 설정](https://github.com/soom-kang/coding-flow/blob/d7f3b9b7191cf114de5d476be79b8441fbc75c11/skills/coding-flow/workflow.yaml) · [라우터](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/scripts/adaptive_route.py)
 - 로컬 Orca 카탈로그의 probe에서 Sol 6.2, Astra 6.2, Terra 6.1, Luna 6, Opus 5.5, Sonnet 5.5, Haiku 5.5를 확인했다. 아래에 제안한 cloud effort는 카탈로그에 나타난다. 이는 실행 계정의 사용량, 데이터 전송 승인, 역할별 품질을 입증하지 않는다. [OpenAI 모델 선택](https://developers.openai.com/api/docs/guides/model-selection) · [Claude Code 모델 설정](https://code.claude.com/docs/en/model-config)
-- Ollama 인벤토리에 `qwen3.5:4b-mlx`와 `mimo-v2.6:9b`가 설치되어 있었다. Gemma 태그는 발견되지 않았다. Chrome 실행 상태에서 Qwen의 로그 사실 정확도는 14/15였다. 문서 사실 정확도는 10/15였고 새벽 시각을 오후로 바꾸는 오류가 있었다. MiMo는 8K·4K·2K에서 모두 압력 경고로 중단됐다. [기기 검증 기록](../../validation.md#expanded-korean-sample-with-chrome-running)
+- Ollama 인벤토리에 `qwen3.5:4b-mlx`와 `mimo-v2.6:9b`가 설치되어 있었다. Gemma 태그는 발견되지 않았다. Chrome 실행 상태에서 Qwen의 로그 사실 정확도는 14/15였다. 문서 사실 정확도는 10/15였고 새벽 시각을 오후로 바꾸는 오류가 있었다. MiMo는 8K·4K·2K에서 모두 압력 경고로 중단됐다. [기기 검증 기록](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#expanded-korean-sample-with-chrome-running)
 
 ## 접근 방식
 
@@ -76,12 +78,12 @@ Reviewer 분류에는 Coordinator가 수락한 통합 delta의 Task·Dispatch·�
 | 복잡한 아키텍처 문서 | Sol 6.2 medium |
 | 최종 검증 | Astra 6.2 xhigh Coordinator |
 
-수동 Qwen 운영 범위는 개인 Run의 승인된 비민감 4K 로그 요약이다. 실패 로그를 사용할 때도 사람이 원문과 대조한다. 스크린샷 설명, 파일 요약, 코드·CHANGELOG·커밋 메시지 초안을 위한 로컬 추론 경로는 구현 범위에 포함하지 않는다. [수동 로컬 절차](../../../skills/coding-flow/references/local-runtime.md)
+수동 Qwen 운영 범위는 개인 Run의 승인된 비민감 4K 로그 요약이다. 실패 로그를 사용할 때도 사람이 원문과 대조한다. 스크린샷 설명, 파일 요약, 코드·CHANGELOG·커밋 메시지 초안을 위한 로컬 추론 경로는 구현 범위에 포함하지 않는다. [수동 로컬 절차](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/local-runtime.md)
 
 ## 구현 및 호환성 경계
 
 1. 추천 매트릭스는 모델 레지스트리에 한 번 정의하고 CLI와 문서가 같은 의미를 사용한다. Coordinator가 Task에 기존 역할, 위험 수준과 새 작업 유형을 기록한다. 구형 패킷의 누락된 유형은 기존 추천으로 처리한다. 추천 분기의 unknown과 unsupported 상태는 원인을 표시하고 기존 허용 실행의 동작을 바꾸지 않는다. 정책과 권한 위반은 기존 방식으로 보류한다.
-2. 실제 배정, 최초 시작, 독립 세션 확인, 후보 fingerprint, Browser QA, 종료 확인, 동일 Task 자동 재시도 1회는 기존 Orca 계약으로 유지한다. Design 거절과 Browser QA 거절은 각기 scope가 달라 기존 helper를 유지한다. 수정 전 Policy 5 스킬 사본과 정책·레지스트리 핀을 보존한다. 라이브 Run은 기존 digest에 맞는 사본에서 재개하고, 일치하는 설치본을 찾을 수 없으면 checkpoint한다. [복구 계약](../../../skills/coding-flow/references/review-recovery.md)
+2. 실제 배정, 최초 시작, 독립 세션 확인, 후보 fingerprint, Browser QA, 종료 확인, 동일 Task 자동 재시도 1회는 기존 Orca 계약으로 유지한다. Design 거절과 Browser QA 거절은 각기 scope가 달라 기존 helper를 유지한다. 수정 전 Policy 5 스킬 사본과 정책·레지스트리 핀을 보존한다. 라이브 Run은 기존 digest에 맞는 사본에서 재개하고, 일치하는 설치본을 찾을 수 없으면 checkpoint한다. [복구 계약](https://github.com/soom-kang/coding-flow/blob/b41321b5a282d3fbd9a2d4690f29fc29b1a91a34/skills/coding-flow/references/review-recovery.md)
 3. 설계, 프런트엔드 구현, 테스트 코드와 독립 리뷰는 native Orca Task로 진행한다. 자료는 승인된 목적지에만 전달한다. 제공자를 바꿀 때는 해당 작업과 데이터 범위의 명시적 승인을 확인한다. 수동 로컬 요약은 승인된 비민감 개인 로그에 한한다.
 4. 통합 검증은 프로젝트의 기존 명령과 CI 증거를 사용한다. 승인된 경로만 대상으로 baseline과 실행 대상 workspace를 고정한다. Fingerprint에는 정렬한 경로별 staged·unstaged 상태, rename 양쪽 경로, 삭제 표시와 실제 경로의 파일 bytes hash, 관련 untracked 항목을 포함한다. 같은 경로에 staged와 unstaged 변경이 있으면 둘 다 기록한다. 검증 실행 전후에 이 값이 달라지면 후보를 다시 고정하고 영향을 받는 검사를 다시 수행한다. Clean checkout의 CI 결과는 검증한 commit과 일치해야 한다. 미커밋 후보에는 CI가 검증 당시 같은 fingerprint를 제출한 경우만 CI 증거를 채택한다. 후보 바깥의 Run evidence에는 목록·hash·검사 상태를 저장한다. 민감 원문이나 credential은 복제하지 않는다. 기존 동결 계약을 지키는 작은 도구나 기존 도구 연결을 사용한다.
 5. 승인 뒤 SKILL 진입점, 추천·검증 문서와 기존 아키텍처 그림을 갱신한다. 그림에서 실제 배정, Shadow 추천, 평가 후보 및 수동 Qwen 범위가 함께 식별되어야 한다.
@@ -93,8 +95,8 @@ Reviewer 분류에는 Coordinator가 수락한 통합 delta의 Task·Dispatch·�
 - Git과 CI fixture로 삭제·rename·untracked 파일, stale 후보, 거부된 권한, 검증 실패·누락이 각각 적절한 수락 상태를 내는지 확인한다. 승인되지 않은 실행, 실제 dispatch 모델 하향, 기존 retry 예산 변경이 없어야 한다.
 - 이전·현재 Run 핀, 두 배정 모드와 자동 로컬 차단을 전체 회귀 테스트로 확인한다. 새 Run의 실제 검증에서는 worktree 격리, provider가 관측한 모델·effort, 추천과 실제 배정, 동일 후보의 기술 수락을 기록한다.
 
-Policy 5 추천표 구현 후 오프라인 테스트 81개가 통과했다. Orca Run `run_9f816f7e68f3`에서 R2 CRUD는 Sol 6.2 medium을 추천하고 Sol 6.2 xhigh로 실행했다. 구현 출처를 연결한 독립 리뷰는 fresh Astra 6.2 high를 추천하고 fresh Astra 6.2 xhigh로 실행했다. [오프라인 검증](../../validation.md#role-specific-shadow-recommendations) · [Native Run 결과](../../validation.md#native-run-with-the-role-specific-shadow-matrix)
+Policy 5 추천표 구현 후 오프라인 테스트 81개가 통과했다. Orca Run `run_9f816f7e68f3`에서 R2 CRUD는 Sol 6.2 medium을 추천하고 Sol 6.2 xhigh로 실행했다. 구현 출처를 연결한 독립 리뷰는 fresh Astra 6.2 high를 추천하고 fresh Astra 6.2 xhigh로 실행했다. [오프라인 검증](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#role-specific-shadow-recommendations) · [Native Run 결과](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#native-run-with-the-role-specific-shadow-matrix)
 
-별도 승인 뒤 `2.2.0-dev.3`에서 신규 Run의 기본 모드를 `balanced`로 적용했다. UI/UX, 구현, 테스트 코드, 문서의 최초 배정에 권한이 확인된 추천을 적용할 수 있다. 필수 리뷰, Browser QA, 기존 복구 절차와 자동 Ollama 차단에는 같은 기준을 적용한다. 로컬 설치본의 오프라인 비교가 완료됐으며 실제 balanced Dispatch와 사용량은 사용자 시험 범위다. [Balanced 검증 기록](../../validation.md#balanced-first-assignments)
+별도 승인 뒤 `2.2.0-dev.3`에서 신규 Run의 기본 모드를 `balanced`로 적용했다. UI/UX, 구현, 테스트 코드, 문서의 최초 배정에 권한이 확인된 추천을 적용할 수 있다. 필수 리뷰, Browser QA, 기존 복구 절차와 자동 Ollama 차단에는 같은 기준을 적용한다. 로컬 설치본의 오프라인 비교가 완료됐으며 실제 balanced Dispatch와 사용량은 사용자 시험 범위다. [Balanced 검증 기록](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#balanced-first-assignments)
 
-`v3.0.0`은 단일 스킬로 배포된다. 지원이 종료된 변형의 Run 입력은 checkpoint한다. [단일 스킬 배포 검증](../../validation.md#single-skill-package)
+`v3.0.0`은 단일 스킬로 배포된다. 지원이 종료된 변형의 Run 입력은 checkpoint한다. [단일 스킬 배포 검증](https://github.com/soom-kang/coding-flow/blob/b587dc4b33b524bcb7a0413da4e23a44aaf73888/docs/validation.md#single-skill-package)

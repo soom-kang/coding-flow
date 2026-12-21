@@ -1,5 +1,7 @@
 Coding Flow Policy 8의 3차 수정분을 독립 재검토했습니다. M1, M2, M5는 해결됐습니다. 그러나 새로 넣은 Run 색인에서 결함 3건이 재현됐고, 이 때문에 M3과 M4가 일부 조건에서 다시 열렸습니다. 이번 작업은 Run 색인만 고칩니다. 그 밖의 동작은 바꾸지 마세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 기준과 재현
 
 - 설계 기준: `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`

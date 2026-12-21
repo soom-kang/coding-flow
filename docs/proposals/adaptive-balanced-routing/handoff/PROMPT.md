@@ -1,5 +1,7 @@
 이 저장소의 Coding Flow를 Policy 7에서 Policy 8로 구현하세요. 설계 검토나 모델 비교 실험은 하지 말고, 구현과 테스트를 끝까지 진행하세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 먼저 읽을 파일
 
 1. `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md` (규칙의 기준. 이 프롬프트와 다르면 작업을 멈추고 차이를 알리세요.)

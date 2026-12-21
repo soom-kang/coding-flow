@@ -1,5 +1,7 @@
 Coding Flow Policy 8 수정의 마지막 단계입니다. 4차 재검토에서 크리티컬 결함은 없었습니다. MAJOR 1건과 한 줄짜리 결함 1건만 고치고, 남은 MINOR는 문서로 정리합니다. 이번 작업 뒤에는 별도 재검토 없이 재현 스크립트와 전체 테스트로만 확인하므로, 지시한 범위 밖은 바꾸지 마세요.
 
+> 이전 버전 기록입니다. [현재 사용법](../../../../README.ko.md) · [자료 목록](../../../archive.md)
+
 ## 기준과 재현
 
 - 설계 기준: `docs/superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md`
