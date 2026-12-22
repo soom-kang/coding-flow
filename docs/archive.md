@@ -4,6 +4,12 @@
 
 이 문서들은 당시 설계와 의사결정을 추적할 때 사용합니다. 이전 명령과 프롬프트에는 5.0.0에서 제거한 실행기, 검증 스크립트, 로컬 평가 자료가 등장합니다. 새 작업을 시작할 때는 [현재 실행 규칙](../skills/coding-flow/SKILL.md)을 따르세요.
 
+## v5.0.0 · 선택적 병렬 기획
+
+[설계안 r2와 리뷰 기록](superpowers/specs/2026-12-21-adaptive-planning-design-r2.md) · [초안](superpowers/specs/2026-12-21-adaptive-planning-design.md) · [구현 기록](superpowers/plans/2026-12-21-adaptive-planning.md)
+
+이 기록의 모델명은 v5.0.0 기준입니다. [v5.0.1 설계안](superpowers/specs/2026-12-22-claude-5-6-design.md)에서 Claude 모델 변경 사항을, [통합 그림](assets/architecture-ko.svg)에서 단계별 모델과 effort를 확인할 수 있습니다.
+
 ## Policy 8 · Adaptive Balanced Routing
 
 - [모델 구성 최적화 제안](proposals/adaptive-balanced-routing/OPTIMIZATION.md) · [구조도](proposals/adaptive-balanced-routing/architecture.html) · [설계안](superpowers/specs/2026-12-17-adaptive-balanced-routing-design.md)

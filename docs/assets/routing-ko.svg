@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="routing-ko-title routing-ko-desc">
 <title id="routing-ko-title">구현 모델 선택 순서</title><desc id="routing-ko-desc">위험도와 복잡도를 먼저 확인한 뒤 단독 기획 여부에 따라 구현 모델을 정합니다.</desc>
 <defs><marker id="routing-ko-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3d4f72"/></marker></defs>
-<rect width="960" height="600" fill="#f4f7fb"/><text x="36" y="36" text-anchor="start" font-family="Geist Mono, monospace" font-size="13" font-weight="600" fill="#1b4f9c">CODING FLOW     /     5.0.0     +     02</text>
+<rect width="960" height="600" fill="#f4f7fb"/><text x="36" y="36" text-anchor="start" font-family="Geist Mono, monospace" font-size="13" font-weight="600" fill="#1b4f9c">CODING FLOW     /     5.0.1     +     02</text>
 <text x="36" y="78" text-anchor="start" font-family="Instrument Serif, Noto Serif KR, serif" font-size="33" font-weight="600" fill="#1a2744">구현 모델 선택 순서</text>
 <path d="M440 156H592" fill="none" stroke="#3d4f72" stroke-width="2"  marker-end="url(#routing-ko-arrow)"/>
 <text x="516" y="146" text-anchor="middle" font-family="Geist, Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-size="13" font-weight="600" fill="#1b4f9c">예</text>

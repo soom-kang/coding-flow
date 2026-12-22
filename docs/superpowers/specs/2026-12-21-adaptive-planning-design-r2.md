@@ -4,6 +4,8 @@
 
 [사용 안내](../../../README.ko.md) · [실행 규칙](../../../skills/coding-flow/SKILL.md) · [구현 기록](../plans/2026-12-21-adaptive-planning.md)
 
+> 본문은 v5.0.0의 설계 기록입니다. 아래 그림은 현재 버전을 보여 줍니다. [당시 그림](https://github.com/soom-kang/coding-flow/tree/v5.0.0/docs/assets)과 [v5.0.1의 변경 사항](2026-12-22-claude-5-6-design.md)을 함께 참고하세요.
+
 ![기획부터 최종 승인까지](../../assets/architecture-ko.svg)
 
 ## 1. 목적과 범위

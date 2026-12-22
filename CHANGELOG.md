@@ -2,6 +2,12 @@
 
 [Documentation](README.md#document-index) · [Previous designs](docs/archive.md)
 
+## v5.0.1 — 2026-12-22
+
+- Use `claude-opus-5-6` for parallel planning, technical decisions and Critical review. Use `claude-sonnet-5-6` for Critical and UI review, non-UI fallback review and separate QA.
+- Keep all effort levels, routing conditions and the `adaptive-planning-v1` policy unchanged. Existing Runs keep their original package.
+- Show planning, Coder selection, review, QA and acceptance in one [English](docs/assets/architecture.svg) or [Korean](docs/assets/architecture-ko.svg) diagram. The [standalone HTML](docs/assets/coding-flow.html) includes both languages.
+
 ## v5.0.0 — 2026-12-21
 
 - Coordinate local work through Orca with `adaptive-planning-v1`. The Lead combines independent drafts for all but settled low-risk fixes.
